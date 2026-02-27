@@ -1,0 +1,30 @@
+<div class="anac-titlePage">{{'ui-module.PalettaColori'|translate}}</div>
+<p [innerHTML]="'ui-module.PalettaTitle' | translate"></p>
+
+<div>
+  <div class="d-flex">
+    <div class="paletta primary-paletta"></div>
+    <div class="colorTxt">Primary</div>
+  </div>
+
+  <div class="d-flex mt-2">
+    <div class="paletta secondary-paletta"></div>
+    <div class="colorTxt">Secondary</div>
+  </div>
+
+  <div class="d-flex mt-2">
+    <div class="paletta text-paletta"></div>
+    <div class="colorTxt">Text</div>
+  </div>
+
+  <div class="d-flex mt-2">
+    <div class="paletta error-paletta"></div>
+    <div class="colorTxt">Error</div>
+  </div>
+
+  <div class="d-flex mt-2">
+    <div class="paletta white-paletta"></div>
+    <div class="colorTxt">...</div>
+  </div>
+</div>
+<anac-code-pag [codePage]="codePage"  role="contentinfo"></anac-code-pag>

@@ -1,0 +1,170 @@
+@import 'anac-styles.scss';
+@import '~@ng-select/ng-select/themes/default.theme.css';
+
+:root {
+  color-scheme: light;
+  --tspl-primary: #0a4c87;
+  --tspl-primary-contrast: #ffffff;
+  --tspl-secondary: #0b6fbf;
+  --tspl-text: #0b2239;
+  --tspl-muted: #5c6f82;
+  --tspl-border: #d9e2ec;
+  --tspl-surface: #ffffff;
+  --tspl-surface-alt: #f2f6fb;
+  --tspl-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  --tspl-shadow-soft: 0 6px 18px rgba(15, 23, 42, 0.06);
+  --tspl-radius: 12px;
+  --tspl-radius-sm: 8px;
+  --tspl-focus: #1b6ed6;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "Titillium Web", sans-serif;
+  color: var(--tspl-text);
+  background: var(--tspl-surface-alt);
+}
+
+a {
+  color: var(--tspl-secondary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.tspl-app .breadcrumb {
+  background: transparent;
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.tspl-app .breadcrumb-item + .breadcrumb-item::before {
+  color: var(--tspl-muted);
+}
+
+.tspl-app .breadcrumb-item,
+.tspl-app .breadcrumb-item a {
+  color: var(--tspl-muted);
+  font-weight: 600;
+}
+
+.tspl-app .breadcrumb-item.active {
+  color: var(--tspl-primary);
+}
+
+.tspl-app .btn,
+.tspl-app button.btn {
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tspl-app .btn-primary {
+  background: var(--tspl-primary);
+  border-color: var(--tspl-primary);
+}
+
+.tspl-app .btn-outline-primary {
+  color: var(--tspl-primary);
+  border-color: var(--tspl-primary);
+}
+
+.tspl-app .btn:focus,
+.tspl-app .btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(27, 110, 214, 0.2);
+}
+
+.tspl-app .card {
+  border-radius: var(--tspl-radius);
+  border: 1px solid var(--tspl-border);
+  box-shadow: var(--tspl-shadow-soft);
+}
+
+.tspl-app .form-control,
+.tspl-app .custom-select,
+.tspl-app select.form-control {
+  border-radius: var(--tspl-radius-sm);
+  border-color: var(--tspl-border);
+  font-size: 14px;
+}
+
+.tspl-app .form-control:focus,
+.tspl-app .custom-select:focus {
+  border-color: var(--tspl-focus);
+  box-shadow: 0 0 0 3px rgba(27, 110, 214, 0.2);
+}
+
+.tspl-app table {
+  width: 100%;
+}
+
+.tspl-app thead th {
+  font-weight: 600;
+}
+
+.tspl-app tbody tr:hover {
+  background: rgba(11, 111, 191, 0.06);
+}
+
+.txtColor {
+  font-family: "Titillium Web", sans-serif;
+  color: var(--tspl-text);
+}
+
+.tspl-app .btn-dropdown {
+  box-shadow: none !important;
+}
+
+.tspl-app .card:after {
+  display: none !important;
+  margin-top: 0px !important;
+}
+
+.tspl-app .dropdown-menu:before {
+  display: none;
+}
+
+
+#ui-kit-up .goToTop {
+  position: initial !important;
+}
+
+.copy-script-btn {
+
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: end;
+
+}
+
+.copy-script-img {
+  width: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

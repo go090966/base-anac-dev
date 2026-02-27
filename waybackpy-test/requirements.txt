@@ -1,0 +1,16 @@
+# Dipendenze principali per Wayback Machine API Tester
+streamlit>=1.28.0
+pandas>=1.5.0
+plotly>=5.15.0
+waybackpy>=3.0.6
+
+# Dipendenze per logging e utilità
+requests>=2.28.0
+python-dateutil>=2.8.0
+
+# Dipendenze opzionali per funzionalità avanzate
+pyperclip>=1.8.0  # Per copiare URL negli appunti
+
+# Dipendenze per Search Engine
+beautifulsoup4>=4.12.0  # Parsing HTML
+lxml>=4.9.0  # Parser veloce per BeautifulSoup

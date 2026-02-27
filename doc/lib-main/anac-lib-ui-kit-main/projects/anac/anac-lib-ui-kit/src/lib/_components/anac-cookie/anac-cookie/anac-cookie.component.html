@@ -1,0 +1,13 @@
+<div *ngIf="!cookieService.getCookie()" class="cookie-bar">
+
+    <!-- Sezione Multilingua -->
+    <div>
+        <p>
+            <ng-content></ng-content>
+        </p>
+    </div>
+
+    <div class="cookiebar-buttons">
+        <button (click)="accettaCookie()" class="btn btn-primary">{{confirm}}</button>
+    </div>
+</div>

@@ -1,0 +1,13 @@
+<!-- VERSIONE 2.0 -->
+<div [id]="'collapseDiv_'+id" class="collapse-div mt-2" role="contentinfo" style="background-color: transparent;">
+
+    <div class="p-3 pb-4" data-bs-toggle="collapse" role="button" attr.aria-expanded="{{!close}}"
+        attr.href="#collapse_{{id}}" attr.aria-controls="collapse_{{id}}">
+        <strong class="title">{{title | uppercase}}</strong>
+    </div>
+    <div [ngClass]="!close? 'collapse show':'collapse'" [id]="'collapse_'+id">
+        <div class="card card-body px-3">
+            <ng-content></ng-content>
+        </div>
+    </div>
+</div>

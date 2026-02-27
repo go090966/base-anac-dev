@@ -1,0 +1,68 @@
+@import "../../../shared-styles/anac-styles.scss";
+
+.breadcrumb {
+  background: none;
+  font-size: 18px;
+  margin: 0;
+  // padding-left: 0.5rem;
+  font-weight: 400;
+}
+
+@media screen and (max-width: 576px) {
+  .breadcrumb {
+    background: none;
+    font-size: 14px;
+    margin: 0;
+    // padding-left: 0.5rem;
+    font-weight: 400;
+  }
+}
+
+.breadcrumb a,
+.breadcrumb span {
+  color: $my-primary;
+}
+.breadcrumb a:hover,
+.breadcrumb span:hover {
+  color: $my-primary;
+  text-decoration: none;
+}
+.breadcrumb li {
+  list-style: none;
+  float: left;
+  margin: 5px;
+  text-transform: none;
+  &:hover {
+    background-color: transparent !important;
+  }
+}
+
+.breadcrumb li:last-child {
+  margin-right: 20px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.textGrigio {
+  color: $my-text !important;
+}
+.breadcrumb li::after {
+  font-weight: bold;
+  content: "/";
+  color: $my-text;
+}
+.breadcrumb li:last-child::after {
+  content: "";
+}
+.disableRoute {
+  pointer-events: none;
+}
+.leftArrow {
+  padding-right: 0px !important;
+  padding-left: 0px !important;
+}
+
+span[role=link] {
+  text-decoration: none !important;
+  cursor: pointer;
+}

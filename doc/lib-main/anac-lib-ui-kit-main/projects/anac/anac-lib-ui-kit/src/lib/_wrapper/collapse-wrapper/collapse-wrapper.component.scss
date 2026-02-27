@@ -1,0 +1,19 @@
+@import "../../shared-styles/anac-styles.scss";
+
+.collapse-div {
+    box-shadow: 0px 3px 4px $my-shadow;
+}
+
+.title {
+    color: $my-title;
+}
+
+.form-check [type="checkbox"]:focus + label,
+.form-check [type="radio"]:focus + label,
+.toggles label input[type="checkbox"]:focus + .lever,
+:focus {
+    &:focus {
+        outline: none !important;
+        box-shadow: none !important;
+    }
+}

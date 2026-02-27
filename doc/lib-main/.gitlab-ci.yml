@@ -1,0 +1,63 @@
+image: "$MAVEN_IMAGE"
+
+include:
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+
+stages:
+  - pretest
+  - test
+  - deploy
+
+variables:
+  MAVEN_CLI_OPTS: "--settings .m2/settings.xml"
+
+
+secret_detection:
+  stage: test
+  variables:
+    SECRETS_ANALYZER_VERSION: "5.1"
+    CI_DEFAULT_BRANCH: "$CI_COMMIT_BRANCH"
+  rules:
+    - if: '$CI_COMMIT_TAG != null'
+    
+pretest:
+  image: "$MAVEN_IMAGE"
+  only:
+    - tags
+  stage: pretest
+  script:
+    - mvn  --settings .m2/settings.xml -DskipTests  -Denv.GITLAB_PULL_TOKEN_MAVEN=$GITLAB_PULL_TOKEN_MAVEN -Denv.CI_SERVER_HOST=$CI_SERVER_HOST package -Dmaven.repo.local=./.m2/repository
+  artifacts:
+    paths:
+      - .m2/
+      - target/
+
+sast:
+  stage: test
+  after_script:
+    - chmod 644 gl-sast-report.json
+
+semgrep-sast:
+  rules:
+    - if: '$CI_COMMIT_TAG != null'
+
+
+spotbugs-sast:
+  dependencies:
+    - pretest
+  variables:
+    MAVEN_REPO_PATH: $CI_PROJECT_DIR/.m2/repository
+    COMPILE: "false"
+  artifacts:
+    reports:
+      sast: gl-sast-report.json
+  rules:
+    - if: '$CI_COMMIT_TAG != null'
+
+deploy:
+  stage: deploy
+  script:
+    - mvn $MAVEN_CLI_OPTS deploy
+  only:
+    - tags

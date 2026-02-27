@@ -1,0 +1,90 @@
+@import "../../../shared-styles/anac-styles.scss";
+.btn-scl {
+    border: none;
+    background-color: transparent;
+    border-radius: 50%;
+    width: 30px !important;
+    height: 30px !important;
+    text-align: -webkit-center;
+}
+
+.btn-scl[aria-expanded="true"],
+.btn-scl:hover {
+    border-radius: 50%;
+    background-color: $my-hover-list;
+    /*   svg {
+        fill: white !important;
+    } */
+}
+
+#listDropAnacTable li:hover {
+    background: $my-hover-list;
+}
+
+th {
+    color: $my-title;
+}
+
+.scrollable-tab {
+    scrollbar-color: $my-primary #f5f5f5;
+    scrollbar-width: thin;
+}
+
+.scrollable-tab::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+    border-radius: 26px !important;
+    margin-bottom: 0 !important;
+    background-color: #f5f5f5;
+}
+
+.scrollable-tab::-webkit-scrollbar-track {
+    box-shadow: inset 0 0 6px rgba(104, 140, 240, 0.3);
+    border-radius: 26px !important;
+}
+
+.scrollable-tab::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background-color: $my-primary;
+}
+
+.h-400 {
+    height: 410px;
+}
+
+.table {
+    margin-bottom: 0% !important;
+}
+.table-alt tr:nth-child(odd) td{
+    background: $light-table;
+}
+.table-borders{
+    border: 1px solid;
+    border-color: $my-select-border;
+}
+.dark-header{
+    background: $dark-table;
+    color : #FFF;
+}
+.light-header{
+    background: $light-table;
+}
+.dark-table{
+    background: $dark-table;
+    span{
+        color: white;
+    }
+    svg{
+        fill: white;
+    }
+}
+@media screen and (min-width: 991px) {
+    .bottom-table{
+        margin-left: 50px !important;
+        margin-right: 50px !important;
+    }
+}
+
+.borderOrder{
+    border-bottom: 2px solid $my-text;
+}

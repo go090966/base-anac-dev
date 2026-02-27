@@ -1,0 +1,13 @@
+<div class="anac-titlePage">FORM-IO</div>
+<p [innerHTML]="'ui-module.FormTitle' | translate"></p>
+<div>
+  <p [innerHTML]="'ui-module.EsempioFormIO' | translate"></p>
+
+  <a [routerLink]="path +'/form'">
+    <lib-anac-button [size]="buttonSize.md" [color]="themeColor.primary">
+      {{ 'esempio Form.IO' | translate }}
+    </lib-anac-button>
+  </a>
+
+</div>
+<anac-code-pag [codePage]="codePage" role="contentinfo"></anac-code-pag>

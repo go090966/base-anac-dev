@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/app",
+    "types": ["jquery"],
+    "strict": false
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": false
+  },
+  "files": [
+    "src/main.ts",
+    "src/main.single-spa.ts",
+    "src/polyfills.ts"
+  ],
+  "include": [
+    "src/**/*.d.ts"
+  ],
+  "exclude": [
+    "src/test.ts",
+    "src/**/*.spec.ts"
+  ]
+}

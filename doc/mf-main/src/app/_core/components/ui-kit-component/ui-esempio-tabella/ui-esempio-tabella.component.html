@@ -1,0 +1,12 @@
+<div class="anac-titlePage" [innerHTML]="'esempio Tabella' | translate | uppercase"></div>
+<p [innerHTML]="'ui-module.EsempioTabella' | translate"></p>
+
+<lib-anac-button
+        [size]="buttonSize.md"
+        [color]="themeColor.primary"
+        (click)="routingTabella()"
+      >
+      {{ 'esempio Tabella' | translate }}
+</lib-anac-button>
+
+<anac-code-pag [codePage]="codePage"  role="contentinfo"></anac-code-pag>

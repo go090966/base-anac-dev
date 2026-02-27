@@ -1,0 +1,40 @@
+/* BUTTON */
+.btn-primary {
+  span {
+    color: $white !important;
+  }
+
+  div {
+    color: $white !important;
+  }
+
+  i{
+    color: $white !important;
+  }
+
+  color: $white !important;
+  background-color: $my-primary-btn !important;
+  border-color: $my-primary-btn !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 15%),
+  0 1px 1px rgb(0 0 0 / 8%);
+}
+
+.btn-primary:hover {
+  color: $white !important;
+  background-color: $my-primary-btn-hover !important;
+  border-color: $my-primary-btn-hover-border !important;
+}
+
+.btn-outline-primary:hover {
+  color: $white !important;
+  box-shadow: $my-primary-btn-hover-border !important;
+  background-color: $my-primary-btn !important;
+  border-color: $my-primary-btn-hover-border !important;
+}
+
+.btn-secondary{
+  i{
+    color: $white !important;
+  }
+}
+/* FINE BUTTON */

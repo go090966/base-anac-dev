@@ -1,0 +1,165 @@
+<!-- Pagina Ricerca Documenti ES – Layout TSPL -->
+
+<!-- Page header -->
+<div class="mb-4">
+  <h1 class="tspl-page-title">Ricerca Documenti Elasticsearch</h1>
+  <p class="tspl-page-subtitle">Naviga e cerca i documenti indicizzati nei cluster Elasticsearch</p>
+</div>
+
+<!-- Selettore indice -->
+<dm-index-selector (indexSelected)="onIndexSelected($event)" class="d-block mb-4"></dm-index-selector>
+
+<!-- Error Alert -->
+<div *ngIf="error" class="tspl-alert tspl-alert-danger">
+  <div class="d-flex align-items-start justify-content-between">
+    <span><i class="fas fa-exclamation-triangle mr-2"></i>{{ error }}</span>
+    <button class="btn btn-sm" style="color: var(--tspl-danger); background: none; border: none; padding: 0;"
+            (click)="error = null"><i class="fas fa-times"></i></button>
+  </div>
+</div>
+
+<!-- Search box -->
+<div class="tspl-search-box" *ngIf="selectedIndex">
+  <div class="row align-items-end">
+    <div class="col-md-3 mb-2 mb-md-0">
+      <label for="searchField">Campo di ricerca</label>
+      <select id="searchField" class="form-control" [(ngModel)]="searchField">
+        <option value="all">Tutti i campi</option>
+        <option value="title">Titolo</option>
+        <option value="author">Autore</option>
+        <option value="category">Tipo</option>
+        <option value="tag">Tag</option>
+      </select>
+    </div>
+    <div class="col-md-6 mb-2 mb-md-0">
+      <label for="searchTerm">Ricerca</label>
+      <input id="searchTerm" type="text" class="form-control" [(ngModel)]="searchTerm"
+             (keyup.enter)="onSearch()"
+             placeholder="Inserisci il termine di ricerca...">
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button class="btn btn-primary flex-fill" (click)="onSearch()" [disabled]="loading">
+        <i class="fas fa-search mr-1"></i> Cerca
+      </button>
+      <button class="btn btn-outline-primary ml-2" (click)="clearSearch()" title="Reset">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Ricerche recenti -->
+  <div class="mt-3" *ngIf="searchSuggestions.length > 0">
+    <small class="d-block mb-1" style="color: var(--tspl-muted); font-weight: 600; text-transform: uppercase; font-size: 11px;">
+      Ricerche recenti
+    </small>
+    <span *ngFor="let suggestion of searchSuggestions"
+          class="tspl-badge tspl-badge-muted mr-1 mb-1 clickable"
+          (click)="useSuggestion(suggestion)">
+      {{ suggestion }}
+    </span>
+  </div>
+</div>
+
+<!-- Spinner -->
+<div *ngIf="loading" class="tspl-spinner">
+  <div class="spinner-border"></div>
+  <p>Caricamento documenti...</p>
+</div>
+
+<!-- Risultati tabella -->
+<div *ngIf="!loading && selectedIndex && tableColumns.length > 0" class="tspl-card">
+  <div class="card-header">
+    <div class="d-flex align-items-center justify-content-between">
+      <span>
+        <i class="fas fa-list mr-1"></i>
+        Risultati
+        <span class="tspl-badge tspl-badge-primary ml-2">{{ filteredDocuments.length }}</span>
+      </span>
+      <span class="tspl-badge tspl-badge-info">
+        <i class="fas fa-database mr-1"></i> {{ selectedIndex }}
+      </span>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="tspl-table">
+        <thead>
+          <tr>
+            <th style="width: 80px">#</th>
+            <th *ngFor="let col of tableColumns">{{ getFieldLabel(col) }}</th>
+            <th style="width: 120px" class="text-center">Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doc of filteredDocuments; let i = index" class="clickable" (click)="viewDocument(doc.id)">
+            <td>
+              <span class="tspl-badge tspl-badge-muted">{{ i + 1 }}</span>
+            </td>
+            <td *ngFor="let col of tableColumns">
+              {{ truncate(getFieldValue(doc, col)) }}
+            </td>
+            <td class="text-center" (click)="$event.stopPropagation()">
+              <button class="btn btn-sm btn-outline-primary mr-1" (click)="viewDocument(doc.id)" title="Visualizza dettaglio">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-primary" (click)="editMetadata(doc.id)" title="Modifica metadati">
+                <i class="fas fa-pen"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredDocuments.length === 0">
+            <td [attr.colspan]="tableColumns.length + 2">
+              <div class="tspl-empty">
+                <i class="fas fa-search"></i>
+                <p>Nessun documento trovato</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer">
+    <div class="d-flex align-items-center justify-content-between">
+      <span>Totale: <strong>{{ filteredDocuments.length }}</strong> documenti</span>
+      <span>Ultimo aggiornamento: {{ getCurrentTime() }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- No index selected hint -->
+<div *ngIf="!loading && !selectedIndex" class="tspl-card">
+  <div class="card-body">
+    <div class="tspl-empty">
+      <i class="fas fa-hand-pointer"></i>
+      <p>Seleziona un indice Elasticsearch per visualizzare i documenti</p>
+    </div>
+  </div>
+</div>
+
+<!-- Informazioni campi -->
+<div class="tspl-card mt-3" *ngIf="selectedIndex && (editableFields.length > 0 || displayFields.length > 0)">
+  <div class="card-header">
+    <i class="fas fa-cog mr-1"></i> Configurazione indice
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6" *ngIf="displayFields.length > 0">
+        <label>Campi visualizzati</label>
+        <div class="mt-1">
+          <span *ngFor="let field of displayFields" class="tspl-badge tspl-badge-primary mr-1 mb-1">
+            {{ field }}
+          </span>
+        </div>
+      </div>
+      <div class="col-md-6" *ngIf="editableFields.length > 0">
+        <label>Campi modificabili</label>
+        <div class="mt-1">
+          <span *ngFor="let field of editableFields" class="tspl-badge tspl-badge-warning mr-1 mb-1">
+            {{ field }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

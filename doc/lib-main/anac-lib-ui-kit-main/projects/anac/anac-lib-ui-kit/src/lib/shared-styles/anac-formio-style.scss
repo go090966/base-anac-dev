@@ -1,0 +1,680 @@
+@import "./colors.scss";
+
+/* CUSTOM CSS per risolvere conflitti bootsrap */
+.component-edit-container,
+#formio,
+.gu-unselectable,
+.modal-open {
+
+  .list-inline,
+  .list-unstyled {
+    padding-left: 0;
+    list-style: none;
+    display: flex;
+  }
+
+  .form-check {
+    position: relative;
+    display: block;
+    padding-left: 0 !important;
+    margin-top: 0.5rem;
+  }
+
+  .form-check [type="checkbox"] {
+    position: absolute !important;
+    left: 10px !important;
+    top: 8px !important;
+    opacity: 1;
+  }
+
+  .selection {
+    border-bottom: 1px solid $my-form-border;
+  }
+
+  .text-muted {
+    color: $my-text !important;
+    background: transparent !important;
+    margin: 4px !important;
+    padding-left: 10px !important;
+  }
+
+  .fa-question-circle {
+    color: $my-cookie !important;
+  }
+
+  .form-group textarea {
+    border: 1px solid $my-form-border !important;
+    color: $my-text !important;
+  }
+
+  .tippy-box {
+    max-width: max-content !important;
+    background: $my-form-border !important;
+    transition-duration: 300ms !important;
+    min-width: 55px !important;
+    border-radius: 5px !important;
+    min-height: 25px !important;
+    color: $white !important;
+    margin-left: 5px;
+    background-color: $my-primary !important;
+  }
+
+
+
+  .form-check [type="radio"] {
+    position: absolute !important;
+    left: 9px !important;
+    top: 9px !important;
+    opacity: 1;
+  }
+
+  .form-control.ui.fluid.selection.dropdown {
+    border: none !important;
+    border-bottom: 1px solid $my-form-border !important;
+    border-radius: 0 !important;
+    padding: 0.375rem 0.5rem !important;
+    outline: 0 !important;
+    height: 2.5rem !important;
+    width: 100% !important;
+    transition: 0.2s ease-out !important;
+    font-weight: 400 !important;
+
+    input.choices__input.choices__input--cloned {
+      background-color: transparent;
+      border-bottom: transparent;
+    }
+  }
+
+  .choices__item.choices__item--choice.is-selected.choices__item--selectable {
+    span {
+      color: $white !important;
+    }
+  }
+
+  .card.form-builder-panel {
+    border: 1px solid $my-form-border-panel;
+    border-top: 0;
+    border-radius: 3px;
+  }
+
+  .form-builder-group-header {
+    border: 0;
+  }
+
+  .card:after {
+    margin-top: 0px;
+  }
+
+  .btn-block.builder-group-button {
+    border-top: 1px solid $my-form-border-panel;
+    color: $my-title;
+  }
+
+  builder-group-button[aria-expanded] {
+    border-top: 1px solid $my-form-border-panel;
+    color: $my-title;
+    font-weight: 800;
+  }
+
+  .nav-tabs .nav-item.show .nav-link,
+  .nav-tabs .nav-link.active {
+    border-bottom-color: $my-title;
+    color: $my-title;
+    cursor: inherit;
+  }
+
+  .btn-primary {
+    color: $white;
+    background-color: $my-primary;
+    border-color: $my-primary;
+    box-shadow: inset 0 1px 0 $my-form-btn-shadow 0 1px 1px $my-form-btn-black;
+  }
+
+  .form-builder-panel {
+    background: $my-form-panel;
+  }
+
+  .builder-sidebar_search {
+    margin-bottom: 40px;
+  }
+
+  .form-check [type="checkbox"]:focus+label,
+  .form-check [type="radio"]:focus+label,
+  .toggles label input[type="checkbox"]:focus+.lever,
+  a:focus,
+  div:focus,
+  img:focus {
+    border-color: $white;
+    box-shadow: 0 0 0 2px $white;
+    outline: 0;
+  }
+
+  .alert {
+    background: transparent;
+  }
+
+  //text-area edit per i campi inner html
+  .formio-component-textarea label+div {
+    border: 1px solid;
+  }
+
+  //check-box edit panel
+  .card-body.tab-pane.active .formio-component-checkbox {
+    margin-bottom: 1rem;
+  }
+
+  //Panel
+  .card-header {
+    border-bottom: none !important;
+    color: $my-title !important;
+    font-weight: 600;
+    text-transform: uppercase !important;
+    border-top: 1px solid $my-panel-border-top;
+  }
+
+  .card {
+    box-shadow: 0 3px 4px $my-shadow;
+    touch-action: none;
+    /* touch-action: none; --> risolve problema in modalita' mobile, se trascininavi un componente si muoveva anche il back-ground
+    (non risolve comunque l'errore in console)*/
+  }
+
+  //tooltip
+  .tippy-content {
+    margin-right: 10px;
+    margin-left: 10px;
+    max-width: 50vw;
+    box-sizing: initial;
+    color: $white !important;
+  }
+
+
+  //table
+  .table-bordered,
+  .table-bordered td,
+  .table-bordered th {
+    border-top: none !important;
+    border-right: none !important;
+    border-left: none !important;
+  }
+
+  .table thead th {
+    color: $my-title;
+  }
+
+  //hover logic tolto
+  li:hover {
+    background-color: transparent !important;
+  }
+
+  //campi addons
+  .required.formio-component-label-hidden {
+    display: block;
+  }
+
+  //errori form-io
+  .formio-error-wrapper {
+    background-color: transparent;
+  }
+
+  //X errori rimpicciolita
+  .form-control {
+    background-size: 10px 45% !important;
+  }
+
+  //input field in Select Boxes non allineato per via di label con asterisco
+  label.field-required.control-label--hidden {
+    display: none;
+  }
+
+
+  //tags
+  .choices__list.choices__list--multiple .choices__item.choices__item--selectable {
+    display: inline-flex;
+    justify-content: space-evenly;
+    align-items: center;
+    border-radius: 12px;
+    height: 24px;
+    min-width: 50px;
+    padding: 0 16px 2px 8px;
+    background: $my-primary;
+    border-color: $my-form-tags;
+    color: $my-form-tags;
+    font-size: 14px;
+  }
+
+  .choices__list.choices__list--multiple .choices__item.is-highlighted {
+    display: inline-flex;
+    justify-content: space-evenly;
+    align-items: center;
+    border-radius: 12px;
+    height: 24px;
+    min-width: 50px;
+    padding: 0 16px 2px 8px;
+    background: $my-primary;
+    border-color: $my-form-tags;
+    color: $my-form-tags;
+    font-size: 14px;
+  }
+
+  .choices__list.choices__list--multiple {
+    .choices__item.choices__item--selectable {
+      span {
+        color: $white !important;
+      }
+    }
+  }
+
+  .choices[data-type*="select-multiple"] .choices__button,
+  .choices[data-type*="text"] .choices__button {
+    border-left: 1px solid $white;
+  }
+
+  .choices__inner .choices__input.choices__input--cloned {
+    width: 100% !important;
+  }
+
+  //fix genarali elementi trascinati
+  .form-group label {
+    position: relative;
+    font-weight: 400;
+    font-size: 0.777rem;
+    line-height: 30px;
+    transform: translateY(0%);
+    z-index: 300;
+    display: contents;
+  }
+
+  //table responsive
+  .table-responsive {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  //survey responsive
+  .has-feedback.formio-component-survey {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  //fix bottoni trascinati
+  .formcomponent.gu-mirror.btn-primary {
+    text-align: left;
+    padding: 5px 5px 5px 8px;
+    margin-top: 0.2rem !important;
+    font-size: 0.8em;
+    line-height: 1.2;
+    border-radius: 0.3em;
+  }
+
+  //panel edit componenti
+  .formio-dialog-content {
+    box-shadow: 0 3px 4px;
+    border-top-left-radius: unset !important;
+    border-bottom-left-radius: unset !important;
+    border-top-right-radius: 4px !important;
+    border-bottom-right-radius: 4px !important;
+  }
+
+  .component-edit-container .row .col.col-sm-6 .lead {
+    text-transform: uppercase;
+  }
+
+  //Scrollbar
+  .formio-component,
+  .formio-dialog-content,
+  .card-header-tabs,
+  .choices__list {
+    &::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+      border-radius: 26px !important;
+      margin-bottom: 0 !important;
+      background-color: $my-scrollbar-white;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: 4px;
+      background-color: $my-primary;
+    }
+
+    &::-webkit-scrollbar-track {
+      box-shadow: inset 0 0 6px $my-scrollbar-blue;
+      border-radius: 26px !important;
+    }
+  }
+
+  //fix ombre card dentro edit componenti
+  .formio-component-tabs.formio-component-tabs .card {
+    margin-left: 3px;
+    margin-bottom: 6px;
+  }
+
+  //alert danger image
+  .alert.alert-danger {
+    background-position: 20px 16px;
+    background-repeat: no-repeat;
+    background-size: 32px 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.5 14.2V5.7h1.2v8.5zm-.1 4.1h1.2v-1.8h-1.2zM22 7.9v8.3L16.1 22H7.9L2 16.2V7.9L7.9 2h8.2zm-1 .4L15.7 3H8.3L3 8.3v7.5L8.3 21h7.4l5.3-5.2z'%3E%3C/path%3E%3C/svg%3E");
+  }
+
+  //select
+  .choices__list--dropdown .choices__item--selectable.is-highlighted {
+    background-color: $my-select-hover;
+  }
+
+  .choices__list--dropdown .is-selected.choices__item--selectable {
+    background-color: $my-primary;
+    font-weight: 600;
+    color: $white;
+  }
+
+  .choices__list.choices__list--dropdown.is-active {
+    box-shadow: 0 1px 0 $my-select-black;
+    border: 1px solid $my-select-border;
+    border-bottom-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-top-color: $my-select-border-top;
+  }
+
+  [type="checkbox"],
+  label [type="radio"] {
+    position: absolute;
+    opacity: 0 !important;
+
+    +span {
+      position: relative;
+      padding-left: 36px;
+      cursor: pointer;
+      display: inline-block;
+      height: 32px;
+      line-height: 32px;
+      font-size: 1rem;
+      user-select: none;
+      font-weight: 300;
+    }
+  }
+
+  //checkbox & radio
+  label [type="checkbox"] {
+
+    +span::after,
+    +span::before {
+      content: "";
+      left: 0;
+      position: absolute;
+      transition: 0.2s ease-out;
+      z-index: 1;
+      border-style: solid;
+      border-width: 2px;
+      cursor: pointer;
+    }
+
+    +span::before {
+      top: 0;
+      width: 17px;
+      height: 17px;
+      border: 1px solid $my-check-and-radio-color;
+      border-radius: 1px;
+      margin: 2px 5px;
+      transform: rotateZ(37deg);
+      transform-origin: 100% 100%;
+    }
+
+    +span::after {
+      border-radius: 4px;
+      height: 20px;
+      width: 20px;
+      margin: 6px 5px;
+      top: 0;
+    }
+
+    &:checked+span::before {
+      top: 6px;
+      left: 1px;
+      width: 8px;
+      height: 13px;
+      border-style: solid;
+      border-width: 2px;
+      border-color: transparent $white $white transparent;
+      transform: rotate(40deg);
+      backface-visibility: hidden;
+      transform-origin: 100% 100%;
+      opacity: 0.8;
+    }
+
+    &:checked+span::after {
+      border-color: $my-primary;
+      background-color: $my-primary;
+      z-index: 0;
+    }
+
+    &:not(:checked)+span::after {
+      background-color: transparent;
+      border-color: $my-form-border;
+      z-index: 0;
+    }
+
+    &:not(:checked)+span::before {
+      width: 0;
+      height: 0;
+      border-color: transparent;
+      left: 6px;
+      top: 10px;
+    }
+
+    &:disabled+span {
+      cursor: not-allowed;
+    }
+
+    &:disabled:not(:checked)+span::after {
+      border-color: $my-check-and-radio-color;
+      background-color: $white;
+    }
+
+    &:disabled:checked+span::after {
+      background-color: $my-check-and-radio-color;
+      border-color: $my-check-and-radio-color;
+    }
+  }
+
+  label [type="radio"] {
+    +span {
+      transition: 0.2s ease-out;
+
+      &::after,
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        margin: 5px;
+        width: 22px;
+        height: 22px;
+        z-index: 0;
+        border-radius: 50%;
+        border-style: solid;
+        border-width: 2px;
+        transition: 0.2s ease-out;
+        cursor: pointer;
+      }
+    }
+
+    &:not(:checked)+span {
+
+      &::after,
+      &::before {
+        border-color: $my-form-border;
+      }
+
+      &:after {
+        z-index: -1;
+        transform: scale(0);
+      }
+    }
+
+    &:checked+span {
+      &::after {
+        border-color: $my-primary;
+        background-color: $my-primary;
+        z-index: 0;
+        transform: scale(0.64);
+      }
+
+      &::before {
+        border-color: $my-primary;
+      }
+    }
+
+    &:disabled {
+      &+label {
+        cursor: not-allowed;
+      }
+
+      &:not(:checked)+span {
+
+        &::after,
+        &::before {
+          border-color: $my-check-and-radio-color;
+        }
+      }
+
+      &:checked+span {
+        &::after {
+          border-color: $my-check-and-radio-color;
+          background-color: $my-check-and-radio-color;
+        }
+
+        &::before {
+          border-color: $my-check-and-radio-color;
+        }
+      }
+    }
+  }
+
+  //testo descrizione componente form
+  .formio-component .form-text.text-muted {
+    margin: 0 !important;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.777rem;
+    font-weight: 400;
+    color: $my-text !important;
+  }
+
+  //alert info
+  .alert.alert-info {
+    background-position: 20px 16px;
+    background-repeat: no-repeat;
+    background-size: 32px 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 19a9 9 0 1 1 9-9 9 9 0 0 1-9 9zm-.7-15h1.5v2h-1.5zm0 3h1.5v9h-1.5z'%3E%3C/path%3E%3C/svg%3E");
+  }
+
+  //placeholder
+  input::placeholder {
+    font-weight: 600;
+    color: $my-form-font;
+  }
+
+  .btn {
+    margin: 5px;
+  }
+
+  .formio-loader {
+    display: none;
+  }
+
+  //upload
+  .file .bg.info {
+    background-color: #d1e8ff !important;
+    padding: 3px;
+  }
+}
+
+.formio-form>div>nav>ul.pagination .page-item.active .page-link {
+  background-color: transparent !important;
+}
+
+.ck.ck-voice-label {
+  display: none !important;
+}
+
+input {
+  font-weight: 400 !important;
+}
+
+
+.btn-wizard-nav-previous {
+  color: $my-primary !important;
+  background-color: rgba(0, 0, 0, 0) !important;
+  background-image: none !important;
+  box-shadow: inset 0 0 0 2px $my-primary !important;
+}
+
+.btn-wizard-nav-previous:hover {
+  color: #ffffff !important;
+  background-color: #2770b7 !important;
+  border-color: #004d99 !important;
+}
+
+.btn-wizard-nav-next {
+  color: #ffffff !important;
+  background-color: $my-primary !important;
+  border-color: $my-primary !important;
+}
+
+.btn-wizard-nav-next:hover {
+  color: #ffffff !important;
+  background-color: #004d99 !important;
+  border-color: #004d99 !important;
+}
+
+.fieldset-btn-flex {
+  .fieldset-body {
+    display: flex!important;
+  }
+}
+
+
+/* NAV BAR PAGINATION */
+
+.formio-form>.pagination {
+  display: flex;
+  padding-left: 0;
+  list-style: none;
+  align-content: center;
+  justify-content: center;
+}
+
+.formio-form>div>nav>.pagination .page-item {
+  flex: 1 0 0%;
+  max-width: 33.33%;
+  margin: 0;
+}
+
+.formio-form>div>nav>ul.pagination .page-link {
+  width: 100%;
+}
+
+.formio-form>div>nav>.pagination .active .page-link {
+  color: $my-primary !important;
+  border-bottom: 3px solid $my-primary !important;
+  border-left: 1px solid rgb(177, 173, 173) !important;
+  border-right: 1px solid rgb(177, 173, 173) !important;
+  border-top: none !important;
+  background-color: #fff !important;
+}
+
+.formio-form>div>nav>.pagination .page-item .page-link {
+  border-radius: 0px !important;
+  justify-content: flex-start !important;
+}
+
+.formio-form>div>nav>ul.pagination .page-item.active .page-link {
+  height: 60px !important;
+}
+.formio-form>div>nav>ul.pagination .page-item .page-link {
+  height: 60px !important;
+}
+/* END NAV BAR PAGINATION */

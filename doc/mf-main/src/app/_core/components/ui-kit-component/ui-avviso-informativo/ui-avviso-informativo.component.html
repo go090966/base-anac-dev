@@ -1,0 +1,32 @@
+<!-- UI-AVVISO-INFORMATIVO -->
+<div class="anac-titlePage">{{'ui-module.Avviso Informativo'| translate}}</div>
+<p [innerHTML]="'ui-module.AvvisoInformativoTitle' | translate"></p>
+<ui-code-selection [id]="'ui-code-alert'" [currentMode]="currentMode" (selectMode)="currentMode = $event">
+</ui-code-selection>
+<div *ngIf="currentMode === 'descrizione'" class="px-2">
+  <lib-anac-avviso-informativo [titoloAlert]="'AvvisoInformativo' | translate"
+    [avvisoInformativo]="avvisoInformativo"></lib-anac-avviso-informativo>
+</div>
+<div *ngIf="currentMode === 'ts'">
+  <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_ts"
+      (click)="copyToClipboard(codeTS)">
+
+      <img class="copy-script-img" alt="copia script typescript" aria-label="copia script typescript"
+        [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+
+  <pre><code [highlight]="codeTS" [languages]="['typescript']"  [lineNumbers]="true"></code></pre>
+
+</div>
+
+<div *ngIf="currentMode === 'html'">
+
+  <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_html"
+      (click)="copyToClipboard(codeHTML)">
+
+      <img class="copy-script-img" alt="copia script html" aria-label="copia script html"
+        [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+  <pre><code [highlight]="codeHTML" [languages]="[currentMode]"  [lineNumbers]="true"></code></pre>
+
+</div>
+
+<anac-code-pag [codePage]="codePage" role="contentinfo"></anac-code-pag>

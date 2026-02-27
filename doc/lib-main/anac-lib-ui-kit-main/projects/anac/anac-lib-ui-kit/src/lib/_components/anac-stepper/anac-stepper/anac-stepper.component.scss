@@ -1,0 +1,31 @@
+@import "../../../shared-styles/anac-styles.scss";
+.steppers .steppers-header li.stepper-succ .steppers-number {
+    color: #fff !important;
+    background: $my-title !important;
+    border-color: $my-title !important;
+}
+
+.steppers .steppers-header li.active .steppers-number {
+    color: #fff !important;
+    background: $my-primary !important;
+    border-color: $my-primary !important;
+}
+
+li:hover {
+    background-color: $my-hover-list !important;
+}
+
+@media screen and (min-width: 992px) {
+    .steppers .steppers-header li {
+      display: flex!important;
+    }
+    .steppers-number {
+      display: block;
+      width: 30px;
+      min-width: 30px;
+      height: 30px;
+    }
+    .steppers-header{
+      overflow-y: auto;
+    }
+}

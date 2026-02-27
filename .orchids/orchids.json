@@ -1,0 +1,8 @@
+{
+  "projectId": "5841a708-84f3-494b-995c-9eb534316a16",
+  "createdAt": 1769591957006,
+  "version": "1.0",
+  "startupCommands": [
+    "cd /Users/giovanniolive/Progetti/Base-anac/document-manager-mf && npm install --legacy-peer-deps && NODE_OPTIONS=--openssl-legacy-provider npm start"
+  ]
+}

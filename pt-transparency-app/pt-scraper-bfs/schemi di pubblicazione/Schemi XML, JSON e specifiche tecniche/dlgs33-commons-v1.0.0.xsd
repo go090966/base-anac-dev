@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!--Created with Liquid Studio 2020 (https://www.liquid-technologies.com)-->
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <xs:complexType name="MetadataTypeDef">
+        <xs:sequence>
+            <xs:element name="ambitoSoggettivo" type="AmbitoSoggettivoTypeDef" />
+            <xs:element name="codiceFiscale" type="CodiceFiscalePgTypeDef" />
+            <xs:element name="dataPubblicazioneSintesi" type="xs:date" />
+            <xs:element name="licenza">
+                <xs:simpleType>
+                    <xs:restriction base="xs:string">
+                        <xs:minLength value="1" />
+                    </xs:restriction>
+                </xs:simpleType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+ 
+    <xs:simpleType name="NumTelefonoTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[0-9]{8,12}"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="EmailTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="AmbitoSoggettivoTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Soggetto tenuto all'obbligo di pubblicazione" />
+            <xs:enumeration value="Soggetto tenuto parzialmente all'obbligo di pubblicazione" />
+            <xs:enumeration value="Soggetto non tenuto all'obbligo di pubblicazione" />
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="DenominazioneTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:maxLength value="256" />
+            <xs:minLength value="1" />
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="CodiceFiscalePgTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[0-9]{11,11}"/>
+        </xs:restriction>    
+    </xs:simpleType>
+    <xs:simpleType name="ImportoTypeDef">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0"/>
+            <xs:maxInclusive value="999999999999.99"/>
+            <xs:totalDigits value="15"/>
+            <xs:fractionDigits value="2"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="AnnoRifTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[0-9]{4,4}"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="URLTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[(http(s)?):\/\/(www\.)?a-zA-Z0-9@:%._\+~#=]{2,256}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    
+</xs:schema>

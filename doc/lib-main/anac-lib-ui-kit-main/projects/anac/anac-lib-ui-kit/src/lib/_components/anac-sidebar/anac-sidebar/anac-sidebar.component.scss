@@ -1,0 +1,50 @@
+@import "../../../shared-styles/anac-styles.scss";
+
+.title {
+    color: #005586;
+    font-weight: 600;
+    border-bottom: 1px solid #e5e5e5;
+    padding: 10px;
+    padding-bottom: 20px;
+}
+
+@media screen and (max-width: 991px) {
+    .sidebar-container {
+        border-right: 1px solid #e5e5e5;
+        padding-bottom: 30px;
+    }
+}
+
+@media screen and (min-width: 992px) {
+    .sidebar-container {
+        border-right: 1px solid #e5e5e5;
+        min-height: 500px;
+        padding-bottom: 30px;
+    }
+}
+
+.sidebar-wrapper .list-item{
+    padding-top: 0.35em!important;
+    padding-bottom: 0.35em!important;
+}
+li a span {
+    color: $my-primary;
+    font-weight: 600;
+}
+li:hover {
+    background-color: transparent !important;
+}
+
+.activeLink {
+    border-right: 2px solid;
+    background: aliceblue;
+}
+.textBold {
+    font-weight: 700;
+}
+.uppercase {
+    text-transform: uppercase;
+}
+.capitalize {
+    text-transform: capitalize !important;
+}

@@ -1,0 +1,97 @@
+<!--start card-->
+
+<div class="card-wrapper card-space card-min-wh" [id]="id">
+  <div class="card card-bg bg-anac-card-white">
+    <div class="card-body" role="region" attr.aria-label="div card body {{option?.title}}">
+      <div class="title-lock row w-100" *ngIf="option?.title">
+        <div class="col-11 pe-0 card-title-h">
+          <span class="card-title" [ngbTooltip]="option?.title" [placement]="'top'">{{ truncate(option?.title) }}</span>
+        </div>
+        <div class="col-1 p-0" style="text-align: -webkit-right;">
+          <svg *ngIf="option?.onlyAuth" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"
+            width="32px" height="32px" aria-label="Autenticati nel portale per accedere al servizio">
+            <path
+              d="M 32 9 C 24.832 9 19 14.832 19 22 L 19 27.347656 C 16.670659 28.171862 15 30.388126 15 33 L 15 49 C 15 52.314 17.686 55 21 55 L 43 55 C 46.314 55 49 52.314 49 49 L 49 33 C 49 30.388126 47.329341 28.171862 45 27.347656 L 45 22 C 45 14.832 39.168 9 32 9 z M 32 13 C 36.963 13 41 17.038 41 22 L 41 27 L 23 27 L 23 22 C 23 17.038 27.037 13 32 13 z" />
+          </svg>
+        </div>
+
+
+      </div>
+
+      <section class="card-text mt-2 overflow-auto scrollable-tab" tabindex="0">
+        <ng-content></ng-content>
+      </section>
+
+      <ng-template [ngTemplateOutlet]="FooterCard"></ng-template>
+    </div>
+  </div>
+</div>
+<!--end card-->
+
+<ng-template #FooterCard>
+
+  <div class="it-card-footer">
+    <div class="row w-100 mt-2">
+      <a *ngIf="option?.readMore" class="read-more clickable button-option" href="{{option?.readMore}}" target="_blank">
+        <!-- Sezione Multilingua -->
+        <div>
+          <span class="text">{{ 'ui-kit.readMore' | translate}}</span>
+        </div>
+      </a>
+      <a *ngIf="option?.guidaRapida" class="quick-guide clickable button-option"
+        href="{{getGuidaRapidaURL(option?.guidaRapida)}}" target="_blank">
+        <!-- Sezione Multilingua -->
+        <div >
+          <span class="text">{{ 'ui-kit.quickGuide' | translate}} </span>
+        </div>
+      </a>
+    </div>
+
+    <div *ngIf="option?.footerTarget?.length" class="row w-100">
+      <div class="d-flex mt-2 target-text">
+        <div *ngFor="let target of option?.footerTarget; index as i" class="inline-target">
+          {{ target.targetName }}
+        </div>
+      </div>
+    </div>
+
+
+    <div class="d-flex justify-content-between mt-2" style="align-items: center;">
+      <div *ngIf="option?.footerTag?.length" class="d-flex">
+        <div *ngFor="let tag of option?.footerTag; index as i" class="inline-tag">
+          <div *ngIf="tag?.image">
+            <span class="rounded">
+              <img class="img-fluid" [src]='tag?.image' [alt]='tag?.tagName' aria-hidden="true"
+                style="width: 70%; height: 70%;">
+            </span>
+          </div>
+        </div>
+      </div>
+      <div aria-hidden="true" *ngIf="option?.serviceLink || option?.servizioEsternoUrl" class="w-100"
+        style="align-self: center">
+        <hr />
+        <div class="d-none">separator</div>
+      </div>
+      <button class="btn btn-sm btn-primary" *ngIf="option?.serviceLink || option?.servizioEsternoUrl"
+        (click)="routingServizio()" [disabled]="option?.disabled">
+        <!-- Sezione Multilingua LG-->
+        <span class="d-none d-lg-block" >{{ 'ui-kit.accediServizio' | translate}}</span>
+       
+        <!-- Sezione Multilingua SM-->
+        <span class="d-block d-lg-none" >{{ 'ui-kit.accedi' | translate}}</span>
+
+      </button>
+    </div>
+
+    <div *ngIf="option?.footerTag?.length" class="tagsFooter mt-2 tag-text">
+      <div *ngFor="let tag of option?.footerTag; index as i" class="inline-tag-text">
+        <div class="d-flex">{{ tag.tagName }}
+          <div *ngIf="i < option?.footerTag?.length - 1">&nbsp;|&nbsp;</div>
+        </div>
+
+      </div>
+    </div>
+
+
+  </div>
+</ng-template>

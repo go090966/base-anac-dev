@@ -1,0 +1,15 @@
+@import "../../../shared-styles/anac-styles.scss";
+
+.nav-link{
+    color: $my-text !important;
+    &:hover{
+        color: $my-primary !important;
+    }
+}
+
+.nav-link.active{
+    color: $my-primary !important;
+    &:hover{
+        color: $my-primary !important;
+    }
+}

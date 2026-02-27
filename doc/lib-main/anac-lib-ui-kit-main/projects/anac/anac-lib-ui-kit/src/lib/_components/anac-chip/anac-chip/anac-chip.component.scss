@@ -1,0 +1,146 @@
+@import "../../../shared-styles/anac-styles.scss";
+
+.visually-hidden {
+    display: none;
+}
+.chip-label {
+    color: $my-primary !important;
+    font-weight: 600;
+    cursor: default;
+}
+
+.chip {
+    justify-content: center;
+    border-color: $my-primary;
+    &:hover {
+        background: $my-hover-list !important;
+        .bi-x {
+            fill: $my-text !important;
+        }
+        .bi-check-circle {
+            fill: $my-primary !important;
+        }
+    }
+}
+
+
+
+
+
+.chip-danger {
+    &:hover {
+        background: $my-error !important;
+        .chip-label{
+            color: $white !important;
+        }
+        .bi-x {
+            fill: $white !important;
+        }
+        .bi-check-circle {
+            fill: $white !important;
+        }
+    }
+}
+
+.chip-primary{
+    &:hover {
+        background: $my-primary-btn-hover !important;
+        .chip-label{
+            color: $white !important;
+        }
+        .bi-x {
+            fill: $white !important;
+        }
+        .bi-check-circle {
+            fill: $white !important;
+        }
+    }
+}
+
+.chip-secondary {
+    &:hover {
+        background: $my-primary-grigio!important;
+        .chip-label{
+            color: $white !important;
+        }
+        .bi-x {
+            fill: $white !important;
+        }
+        .bi-check-circle {
+            fill: $white !important;
+        }
+    }
+}
+
+.chip-success{
+    &:hover {
+        background: $my-success !important;
+        .chip-label{
+            color: $white !important;
+        }
+        .bi-x {
+            fill: $white !important;
+        }
+        .bi-check-circle {
+            fill: $white !important;
+        }
+    }
+}
+
+.chip-warning {
+    &:hover {
+        background: $my-warning !important;
+        .chip-label{
+            color: $white !important;
+        }
+        .bi-x {
+            fill: $white !important;
+        }
+        .bi-check-circle {
+            fill: $white !important;
+        }
+    }
+}
+
+.chip-disabled {
+    background: #cbcbcb !important;
+    border-color: $my-text;
+    .chip-label {
+        color: $my-text !important;
+    }
+    .bi-x {
+        fill: $my-text !important;
+    }
+    .bi-check-circle {
+        fill: $my-text !important;
+    }
+    &:hover {
+        background: #cbcbcb !important;
+        .bi-check-circle {
+            fill: $my-text !important;
+        }
+    }
+    .chip-label:hover {
+        cursor: not-allowed;
+    }
+}
+
+
+
+
+.chip-primary {
+    border-color: $my-primary;
+}
+.chip-secondary {
+    border-color: $my-secondary;
+}
+.btn {
+    &:hover {
+        fill: $my-primary !important;
+    }
+
+    &:focus {
+        outline: none !important;
+        box-shadow: none !important;
+    }
+}

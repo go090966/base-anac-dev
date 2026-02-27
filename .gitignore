@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+
+# Build outputs
+dist/
+target/
+build/
+*.jar
+*.war
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Environment / secrets
+.env
+.llm.env
+!.env.example
+!.llm.env.example
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Angular
+.angular/
+
+# Logs
+*.log
+logs/
+
+# Docker volumes (if local)
+ollama_data/
+es_data/
+redis_data/
+
+# Test outputs
+Risultati/
+coverage/
+.nyc_output/

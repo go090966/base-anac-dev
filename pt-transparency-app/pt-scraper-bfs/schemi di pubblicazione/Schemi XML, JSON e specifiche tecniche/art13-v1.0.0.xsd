@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Created with Liquid Studio 2020 (https://www.liquid-technologies.com) -->
+<xs:schema xmlns:dlgs33_1_0_0="dlgs33-templates-v1.0.0" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="dlgs33_1_0_0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <xs:import schemaLocation="dlgs33-commons-v1.0.0.xsd" />
+    <xs:element name="art13">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="metadata" type="MetadataTypeDef" />
+                <xs:choice>
+                    <xs:element name="schemaPubblicheAmministrazioni" xmlns:q1="dlgs33_1_0_0" type="q1:SchemaPubblicheAmministrazioniArt13TypeDef" />
+                    <xs:element name="schemaOrdiniCollegiProfessionali" xmlns:q1="dlgs33_1_0_0" type="q1:SchemaOrdiniCollegiProfArt13TypeDef" />
+                    <xs:element name="schemaSocietaEdEnti" xmlns:q1="dlgs33_1_0_0" type="q1:SchemaSocietaEntiArt13TypeDef" />
+                </xs:choice>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:complexType name="SchemaPubblicheAmministrazioniArt13TypeDef">
+        <xs:sequence>
+            <xs:element name="organiDiIndirizzoPolitico" xmlns:q1="dlgs33_1_0_0" type="q1:OrganiDiIndirizzoPoliticoTypeDef" />
+            <xs:element name="organigramma" type="URLTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+    <xs:complexType name="SchemaOrdiniCollegiProfArt13TypeDef">
+        <xs:sequence>
+            <xs:element name="organigramma" type="URLTypeDef" />
+            <xs:element name="riferimenti" xmlns:q1="dlgs33_1_0_0" type="q1:ContattiTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+    <xs:complexType name="SchemaSocietaEntiArt13TypeDef">
+        <xs:sequence>
+            <xs:element name="organiDiAmministrazione" xmlns:q1="dlgs33_1_0_0" type="q1:OrganiDiAmministrazioneTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="OrganiDiIndirizzoPoliticoTypeDef">
+        <xs:sequence>
+            <xs:element name="organoIstituzionale" maxOccurs="unbounded" xmlns:q1="dlgs33_1_0_0" type="q1:OrganoIstituzionaleTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+    <xs:complexType name="OrganiDiAmministrazioneTypeDef">
+        <xs:sequence>
+            <xs:element name="organoIstituzionale" maxOccurs="unbounded" xmlns:q1="dlgs33_1_0_0" type="q1:OrganoIstituzionaleTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="OrganoIstituzionaleTypeDef">
+        <xs:sequence>
+            <xs:element name="denominazione" type="DenominazioneTypeDef" />
+            <xs:element name="competenze" type="DenominazioneTypeDef" />
+            <xs:element name="ufficio" maxOccurs="unbounded" xmlns:q1="dlgs33_1_0_0" type="q1:ArticolazioneUfficioTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+    <xs:complexType name="ArticolazioneUfficioTypeDef">
+        <xs:sequence>
+            <xs:choice>
+                <xs:element name="denominazioneUfficioDirigenziale" type="DenominazioneTypeDef" />
+                <xs:element name="denominazioneUfficioNonDirigenziale" type="DenominazioneTypeDef" />
+            </xs:choice>
+            <xs:element name="competenze" type="DenominazioneTypeDef" />
+            <xs:element name="nominativo" type="DenominazioneTypeDef" />
+            <xs:element name="qualifica" type="DenominazioneTypeDef" />
+            <xs:element name="riferimenti" xmlns:q1="dlgs33_1_0_0" type="q1:ContattiTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="ContattiTypeDef">
+        <xs:sequence>
+            <xs:element name="recapitoTelefonico" type="NumTelefonoTypeDef" />
+            <xs:element name="postaElettronicaOrdinaria" type="EmailTypeDef" />
+            <xs:element name="postaElettronicaCertificata" type="EmailTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+
+</xs:schema>

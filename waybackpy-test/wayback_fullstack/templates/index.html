@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wayback Machine API - Frontend</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-clock"></i> Wayback Machine API
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/api">API Docs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/examples">Esempi</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="text-center">
+                    <h1 class="display-4 text-primary">
+                        <i class="fas fa-archive"></i> Wayback Machine API
+                    </h1>
+                    <p class="lead">Interfaccia unificata per esplorare gli archivi web di Internet Archive</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status API -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-success">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-heartbeat text-success"></i> Stato API
+                        </h5>
+                        <div id="api-status">
+                            <div class="spinner-border spinner-border-sm" role="status">
+                                <span class="visually-hidden">Caricamento...</span>
+                            </div>
+                            Verificando stato API...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Operazioni API -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <ul class="nav nav-tabs card-header-tabs" id="operationTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="availability-tab" data-bs-toggle="tab" 
+                                        data-bs-target="#availability" type="button" role="tab">
+                                    <i class="fas fa-search"></i> Availability
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="save-tab" data-bs-toggle="tab" 
+                                        data-bs-target="#save" type="button" role="tab">
+                                    <i class="fas fa-save"></i> Save
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="cdx-tab" data-bs-toggle="tab" 
+                                        data-bs-target="#cdx" type="button" role="tab">
+                                    <i class="fas fa-list"></i> CDX
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="pdf-tab" data-bs-toggle="tab" 
+                                        data-bs-target="#pdf" type="button" role="tab">
+                                    <i class="fas fa-file-pdf"></i> PDF Scan
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="tab-content" id="operationTabsContent">
+                            <!-- Availability API -->
+                            <div class="tab-pane fade show active" id="availability" role="tabpanel">
+                                <h5><i class="fas fa-search text-primary"></i> Availability API</h5>
+                                <p class="text-muted">Verifica se un URL è archiviato nella Wayback Machine</p>
+                                
+                                <form id="availability-form">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="mb-3">
+                                                <label for="availability-url" class="form-label">URL</label>
+                                                <input type="url" class="form-control" id="availability-url" 
+                                                       placeholder="https://example.com" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="availability-method" class="form-label">Metodo</label>
+                                                <select class="form-select" id="availability-method">
+                                                    <option value="newest">Più Recente</option>
+                                                    <option value="oldest">Più Vecchio</option>
+                                                    <option value="near">Vicino a Data</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row" id="availability-date-row" style="display: none;">
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="availability-date" class="form-label">Data Target</label>
+                                                <input type="date" class="form-control" id="availability-date">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search"></i> Cerca Archivio
+                                    </button>
+                                </form>
+                                
+                                <div id="availability-results" class="mt-4"></div>
+                            </div>
+
+                            <!-- Save API -->
+                            <div class="tab-pane fade" id="save" role="tabpanel">
+                                <h5><i class="fas fa-save text-success"></i> Save API</h5>
+                                <p class="text-muted">Salva una pagina web nella Wayback Machine</p>
+                                
+                                <form id="save-form">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="mb-3">
+                                                <label for="save-url" class="form-label">URL da Salvare</label>
+                                                <input type="url" class="form-control" id="save-url" 
+                                                       placeholder="https://example.com" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-3">
+                                                <input class="form-check-input" type="checkbox" id="save-capture-all" checked>
+                                                <label class="form-check-label" for="save-capture-all">
+                                                    Cattura tutti gli elementi (CSS, JS, immagini)
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-3">
+                                                <input class="form-check-input" type="checkbox" id="save-capture-outlinks">
+                                                <label class="form-check-label" for="save-capture-outlinks">
+                                                    Cattura link esterni
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-save"></i> Salva Pagina
+                                    </button>
+                                </form>
+                                
+                                <div id="save-results" class="mt-4"></div>
+                            </div>
+
+                            <!-- CDX API -->
+                            <div class="tab-pane fade" id="cdx" role="tabpanel">
+                                <h5><i class="fas fa-list text-info"></i> CDX API</h5>
+                                <p class="text-muted">Cerca snapshot storici con filtri avanzati</p>
+                                
+                                <form id="cdx-form">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="cdx-url" class="form-label">URL</label>
+                                                <input type="url" class="form-control" id="cdx-url" 
+                                                       placeholder="https://example.com" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="mb-3">
+                                                <label for="cdx-limit" class="form-label">Limite Risultati</label>
+                                                <input type="number" class="form-control" id="cdx-limit" 
+                                                       value="100" min="1" max="10000">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="mb-3">
+                                                <label for="cdx-match-type" class="form-label">Tipo Match</label>
+                                                <select class="form-select" id="cdx-match-type">
+                                                    <option value="exact">Esatto</option>
+                                                    <option value="prefix">Prefisso</option>
+                                                    <option value="host">Host</option>
+                                                    <option value="domain">Dominio</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <div class="mb-3">
+                                                <label for="cdx-start-date" class="form-label">Data Inizio</label>
+                                                <input type="date" class="form-control" id="cdx-start-date">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="mb-3">
+                                                <label for="cdx-end-date" class="form-label">Data Fine</label>
+                                                <input type="date" class="form-control" id="cdx-end-date">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="mb-3">
+                                                <label for="cdx-status-filter" class="form-label">Status Code</label>
+                                                <select class="form-select" id="cdx-status-filter" multiple>
+                                                    <option value="200" selected>200 (OK)</option>
+                                                    <option value="301">301 (Redirect)</option>
+                                                    <option value="302">302 (Redirect)</option>
+                                                    <option value="404">404 (Not Found)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="mb-3">
+                                                <label for="cdx-collapse" class="form-label">Raggruppa per</label>
+                                                <select class="form-select" id="cdx-collapse">
+                                                    <option value="">Nessuno</option>
+                                                    <option value="timestamp">Timestamp</option>
+                                                    <option value="original">URL Originale</option>
+                                                    <option value="mimetype">Tipo MIME</option>
+                                                    <option value="statuscode">Status Code</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-info">
+                                        <i class="fas fa-search"></i> Cerca Snapshot
+                                    </button>
+                                </form>
+                                
+                                <div id="cdx-results" class="mt-4"></div>
+                            </div>
+
+                            <!-- PDF Scan -->
+                            <div class="tab-pane fade" id="pdf" role="tabpanel">
+                                <h5><i class="fas fa-file-pdf text-danger"></i> PDF Scanner</h5>
+                                <p class="text-muted">Trova file PDF negli archivi di un dominio</p>
+                                
+                                <form id="pdf-form">
+                                    <div class="row">
+                                        <div class="col-md-5">
+                                            <div class="mb-3">
+                                                <label for="pdf-url" class="form-label">URL / Dominio</label>
+                                                <input type="url" class="form-control" id="pdf-url" 
+                                                       placeholder="https://www.anticorruzione.it" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="mb-3">
+                                                <label for="pdf-limit" class="form-label">Limite PDF</label>
+                                                <input type="number" class="form-control" id="pdf-limit" 
+                                                       value="50" min="1" max="1000">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="mb-3">
+                                                <label for="pdf-scan-mode" class="form-label">Modalità Scansione</label>
+                                                <select class="form-select" id="pdf-scan-mode">
+                                                    <option value="domain" selected>Intero Dominio</option>
+                                                    <option value="path">Solo Percorso URL</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <div class="mb-3">
+                                                <label for="pdf-start-date" class="form-label">Data Inizio</label>
+                                                <input type="date" class="form-control" id="pdf-start-date">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="mb-3">
+                                                <label for="pdf-end-date" class="form-label">Data Fine</label>
+                                                <input type="date" class="form-control" id="pdf-end-date">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-file-pdf"></i> Scansiona PDF
+                                    </button>
+                                </form>
+                                
+                                <div id="pdf-results" class="mt-4"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Caricamento...</span>
+                    </div>
+                    <h5 id="loading-message">Elaborazione in corso...</h5>
+                    <p class="text-muted">Questa operazione potrebbe richiedere alcuni secondi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

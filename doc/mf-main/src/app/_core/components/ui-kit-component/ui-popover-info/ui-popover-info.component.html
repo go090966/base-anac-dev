@@ -1,0 +1,25 @@
+<div class="anac-titlePage">POPOVER INFO</div>
+<p [innerHTML]="'ui-module.PopInfoTitle' | translate"></p>
+<ui-code-selection
+  [id]="'ui-code-pop-info'"
+  [currentMode]="currentMode"
+  (selectMode)="currentMode = $event"
+>
+</ui-code-selection>
+
+<div
+  class="row d-flex justify-content-center txtColor"
+  *ngIf="currentMode === 'descrizione'"
+>
+  <div class="d-flex justify-content-center mt-4">
+    <lib-anac-popover-info [options]="pOptions"></lib-anac-popover-info>
+  </div>
+</div>
+
+<div *ngIf="currentMode === 'ts'">
+  <pre><code [highlight]="codeTS" [languages]="['typescript']"  [lineNumbers]="true"></code></pre>
+</div>
+<div *ngIf="currentMode === 'html'">
+  <pre><code [highlight]="codeHTML" [languages]="[currentMode]"  [lineNumbers]="true"></code></pre>
+</div>
+<anac-code-pag [codePage]="codePage"  role="contentinfo"></anac-code-pag>

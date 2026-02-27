@@ -1,0 +1,151 @@
+{
+    "errors": [
+        {
+            "code": "000",
+            "innerHtml": {
+                "it": "Anomalia nel sistema non rilevata",
+                "en": "Anomaly not detected"
+            }
+        },
+        {
+            "code": "001",
+            "innerHtml": {
+                "it": "Errore nel recupero delle informazioni del servizio",
+                "en": "Error retrieving service information"
+            }
+        },
+        {
+            "code": "002",
+            "innerHtml": {
+                "it": "Il servizio non riulta attivo",
+                "en": "The service is not active"
+            }
+        },
+        {
+            "code": "003",
+            "innerHtml": {
+                "it": "Errore nel recupero del servizio",
+                "en": "Error retrieving service"
+            }
+        },
+        {
+            "code": "004",
+            "innerHtml": {
+                "it": "Errore nel recupero delle informazioni",
+                "en": "Error retrieving service information"
+            }
+        },
+        {
+            "code": "005",
+            "innerHtml": {
+                "it": "Non risulta nessuna Stazione Appaltante Attiva",
+                "en": "There is no active Contracting Authority"
+            }
+        },
+        {
+            "code": "006",
+            "innerHtml": {
+                "it": "Errore nel recupero del servizio",
+                "en": "Error retrieving service"
+            }
+        },
+        {
+            "code": "007",
+            "innerHtml": {
+                "it": "Non è più possibile modificare o inserire una nuova la richiesta",
+                "en": "It is no longer possible to modify or insert the request"
+            }
+        },
+        {
+            "code": "008",
+            "innerHtml": {
+                "it": "Non è possibile modificare la richiesta",
+                "en": "It is not possible to modify the request"
+            }
+        },
+        {
+            "code": "009",
+            "innerHtml": {
+                "it": "Impossibile creare una nuova richiesta nello stesso anno con CF uguale",
+                "en": "Impossible to create a new request in the same year with same Tax Code"
+            }
+        },
+        {
+            "code": "010",
+            "innerHtml": {
+                "it": "Stato non valido per la modifica",
+                "en": "Invalid state for editing"
+            }
+        },
+        {
+            "code": "-1000",
+            "innerHtml": {
+                "it": "Errore generico",
+                "en": "Generic error"
+            }
+        },
+        {
+            "code": "-1001",
+            "innerHtml": {
+                "it": "Cambio stato non ammesso",
+                "en": "Status change not allowed"
+            }
+        },
+        {
+            "code": "-1002",
+            "innerHtml": {
+                "it": "Campo non valido",
+                "en": "Invalid field"
+            }
+        },
+        {
+            "code": "-1003",
+            "innerHtml": {
+                "it": "Codice fiscale non trovato",
+                "en": "Tax code not found"
+            }
+        },
+        {
+            "code": "-1004",
+            "innerHtml": {
+                "it": "Id non presente",
+                "en": "Id not present"
+            }
+        },
+        {
+            "code": "-1005",
+            "innerHtml": {
+                "it": "Vincolo non rispettato",
+                "en": "Constraint not respected"
+            }
+        },
+        {
+            "code": "-1006",
+            "innerHtml": {
+                "it": "Id duplicato",
+                "en": "Duplicate ID"
+            }
+        },
+        {
+            "code": "-1007",
+            "innerHtml": {
+                "it": "Configurazione non presente",
+                "en": "Configuration not present"
+            }
+        },
+        {
+            "code": "-1008",
+            "innerHtml": {
+                "it": "Non è più possibile apportare modifiche dopo l'invio della domanda",
+                "en": "It is no longer possible to make changes after submitting the application"
+            }
+        },
+        {
+            "code": "-1012",
+            "innerHtml": {
+                "it": "File JSON non formattato correttamente",
+                "en": "JSON file not formatted correctly"
+            }
+        }
+    ]
+}

@@ -1,0 +1,44 @@
+@import "colors.scss";
+
+.paletta {
+    min-width: 100px;
+    min-height: 30px;
+    border-radius: 15px;
+    margin-left: 1rem;
+    margin-right: 1rem;
+
+    &.primary-paletta {
+        background-color: $my-primary;
+    }
+    &.secondary-paletta {
+        background-color: $my-secondary;
+    }
+    &.text-paletta {
+        background-color: $my-text;
+    }
+    &.error-paletta {
+        background-color: $my-error;
+    }
+
+    &.my-primary-btn-paletta {
+        background-color: $my-primary-btn;
+    }
+    &.my-primary-btn-hover-paletta {
+        background-color: $my-primary-btn-hover;
+    }
+    &.my-primary-btn-hover-border-paletta {
+        background-color: $my-primary-btn-hover-border;
+    }
+    &.white-paletta {
+        background-color: white;
+    }
+}
+
+.colorTxt {
+    color: $my-text;
+}
+.title {
+    font-weight: 600;
+    font-size: 1.2em;
+    color: #005586;
+}

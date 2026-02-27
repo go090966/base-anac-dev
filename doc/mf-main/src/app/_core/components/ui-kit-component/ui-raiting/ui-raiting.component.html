@@ -1,0 +1,39 @@
+<div class="anac-titlePage">RATING</div>
+<p [innerHTML]="'ui-module.RaitingTitle' | translate"></p>
+<ui-code-selection
+  [id]="'ui-code-raiting'"
+  [currentMode]="currentMode"
+  (selectMode)="currentMode = $event"
+>
+</ui-code-selection>
+
+<div
+  class="row d-flex justify-content-center txtColor"
+  *ngIf="currentMode === 'descrizione'"
+>
+  <div class="d-flex justify-content-center mt-5">
+    <lib-anac-raiting
+      (selectedRating)="changeRaiting($event)"
+      [label]="'Come valuti la piattaforma?' | translate"
+    >
+    </lib-anac-raiting>
+  </div>
+</div>
+
+<div *ngIf="currentMode === 'ts'">
+  <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_ts"
+    (click)="copyToClipboard(codeTS)">
+
+    <img class="copy-script-img" alt="copia script typescript" aria-label="copia script typescript"
+      [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+  <pre><code [highlight]="codeTS" [languages]="['typescript']"  [lineNumbers]="true"></code></pre>
+</div>
+<div *ngIf="currentMode === 'html'">
+  <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_html"
+    (click)="copyToClipboard(codeHTML)">
+
+    <img class="copy-script-img" alt="copia script html" aria-label="copia script html"
+      [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+  <pre><code [highlight]="codeHTML" [languages]="[currentMode]"  [lineNumbers]="true"></code></pre>
+</div>
+<anac-code-pag [codePage]="codePage"  role="contentinfo"></anac-code-pag>

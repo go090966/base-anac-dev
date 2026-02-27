@@ -1,0 +1,20 @@
+# Wayback Machine API - Fullstack Requirements
+
+# Web Framework
+Flask==2.3.3
+Werkzeug==2.3.7
+
+# Wayback Machine API
+waybackpy==3.0.6
+
+# HTTP Requests
+requests==2.31.0
+
+# Date/Time handling
+python-dateutil==2.8.2
+
+# Development tools
+python-dotenv==1.0.0
+
+# Optional: For production deployment
+gunicorn==21.2.0

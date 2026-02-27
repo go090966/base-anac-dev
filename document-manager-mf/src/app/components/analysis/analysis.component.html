@@ -1,0 +1,467 @@
+<div class="at-analysis">
+
+  <!-- ═══════════════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════════════ -->
+  <div class="at-topbar">
+    <div class="d-flex align-items-center flex-grow-1">
+      <button class="btn btn-sm btn-outline-secondary me-2" (click)="goBack()" title="Torna alla ricerca">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5 class="mb-0 me-3">
+        <i class="bi bi-shield-check me-1 text-primary"></i> Struttura Amministrazione Trasparente
+      </h5>
+
+      <!-- PA badge -->
+      <span *ngIf="paName" class="badge bg-primary me-2">
+        <i class="bi bi-building me-1"></i>{{ paName }}
+        <button class="btn-close btn-close-white ms-2" style="font-size:.5rem" (click)="clearPA()"></button>
+      </span>
+    </div>
+
+    <!-- PA search -->
+    <div class="at-pa-search position-relative">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" placeholder="Cambia PA..."
+               [(ngModel)]="paSearchQuery" (input)="onPaSearchInput()" (blur)="hidePaSearch()">
+      </div>
+      <div *ngIf="showPaSearch" class="dropdown-menu show w-100 mt-1" style="max-height:250px;overflow-y:auto">
+        <button *ngFor="let pa of paSearchResults" class="dropdown-item small" (mousedown)="selectPA(pa)">
+          <strong>{{ pa.name }}</strong>
+          <span class="text-muted ms-1">{{ pa.region || pa.city || '' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       STATS BAR
+       ═══════════════════════════════════════════════════ -->
+  <div class="at-stats-bar" *ngIf="paCode && !loading">
+    <div class="d-flex align-items-center gap-3 small">
+      <span><i class="bi bi-check-circle text-success me-1"></i>Coperte: <strong>{{ coveredCount }}</strong></span>
+      <span><i class="bi bi-dash-circle text-muted me-1"></i>Mancanti: <strong>{{ totalSections - coveredCount }}</strong></span>
+      <span><i class="bi bi-files text-primary me-1"></i>Documenti: <strong>{{ allFiles.length }}</strong></span>
+      <div class="flex-grow-1">
+        <div class="progress" style="height:6px">
+          <div class="progress-bar bg-success" [style.width.%]="coveragePct"></div>
+        </div>
+      </div>
+      <span class="fw-bold">{{ coveragePct }}%</span>
+      <button class="btn btn-sm btn-primary ms-2"
+              [disabled]="strategicLoading"
+              (click)="runStrategicAnalysis()"
+              title="Genera un report strategico AI sulla copertura AT della PA">
+        <i class="bi" [ngClass]="strategicLoading ? 'spinner-border spinner-border-sm' : 'bi-clipboard-data'"></i>
+        {{ strategicLoading ? 'Generazione...' : 'Analisi Strategica AI' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       STRATEGIC REPORT
+       ═══════════════════════════════════════════════════ -->
+  <div *ngIf="showStrategicReport" class="at-strategic-report">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0"><i class="bi bi-clipboard-data me-2 text-primary"></i>Report Analisi Strategica</h5>
+      <button class="btn btn-sm btn-outline-secondary" (click)="closeStrategicReport()">
+        <i class="bi bi-x-lg"></i> Chiudi
+      </button>
+    </div>
+    <div *ngIf="strategicLoading" class="text-center py-5">
+      <div class="spinner-border text-primary" style="width:3rem;height:3rem"></div>
+      <p class="mt-3 text-muted">Generazione report strategico AI in corso...<br>
+        <small>L'AI sta analizzando la pagina Amministrazione Trasparente della PA.</small>
+      </p>
+    </div>
+    <div *ngIf="strategicError" class="alert alert-danger">
+      <i class="bi bi-exclamation-triangle me-2"></i>
+      <strong>Errore:</strong> {{ strategicError }}
+    </div>
+    <div *ngIf="!strategicLoading && strategicReport" [innerHTML]="strategicReport"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       NO PA STATE
+       ═══════════════════════════════════════════════════ -->
+  <div *ngIf="!paCode" class="text-center py-5 text-muted">
+    <i class="bi bi-shield-lock d-block mb-3" style="font-size:48px;opacity:.3"></i>
+    <p>Nessuna PA selezionata.</p>
+    <p class="small">Torna alla <a routerLink="/transparency">pagina principale</a>, seleziona un'amministrazione e attendi il caricamento della struttura.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       LOADING
+       ═══════════════════════════════════════════════════ -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary mb-3" style="width:3rem;height:3rem"></div>
+    <p class="text-muted">Caricamento struttura per <strong>{{ paName }}</strong>...</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       MAIN LAYOUT: AT SECTIONS + DETAIL
+       ═══════════════════════════════════════════════════ -->
+  <div class="at-main" *ngIf="paCode && !loading">
+
+    <!-- LEFT: Sezioni AT -->
+    <div class="at-tree-panel">
+      <div class="at-tree-header">
+        <i class="bi bi-list-nested me-1"></i> Sezioni d.lgs. 33/2013
+      </div>
+      <div class="at-tree-list">
+        <div *ngFor="let sec of atSections"
+             class="at-tree-item"
+             [class.selected]="isSectionSelected(sec)"
+             (click)="selectSection(sec)">
+          <span class="at-dot"
+                [class.at-dot-ok]="hasContent(sec) && !hasSchema(sec)"
+                [class.at-dot-schema]="hasContent(sec) && hasSchema(sec)"
+                [class.at-dot-empty]="!hasContent(sec)"
+                [title]="hasSchema(sec) ? 'Schema ANAC + documenti' : hasContent(sec) ? 'Documenti trovati' : 'Nessun contenuto'">
+          </span>
+          <div class="at-tree-label">
+            <div class="at-tree-title">{{ sec.label }}</div>
+            <div class="at-tree-sub">{{ sec.articolo }}
+              <span *ngIf="getFileCount(sec) > 0"> &middot; {{ getFileCount(sec) }} doc</span>
+            </div>
+          </div>
+          <i *ngIf="hasSchema(sec)" class="bi bi-file-earmark-code text-primary ms-auto" title="Schema ANAC disponibile"></i>
+          <span *ngIf="getFileCount(sec) > 0" class="badge bg-light text-dark border ms-1" style="font-size:10px">
+            {{ getFileCount(sec) }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Detail panel -->
+    <div class="at-detail-panel">
+
+      <!-- No section selected -->
+      <div *ngIf="!selectedSection" class="text-center py-5 text-muted">
+        <i class="bi bi-list-task d-block mb-3" style="font-size:48px;opacity:.3"></i>
+        <p>Seleziona una sezione dall'albero per visualizzarne i dettagli.</p>
+        <p class="small">{{ allFiles.length }} documenti trovati per <strong>{{ paName }}</strong></p>
+      </div>
+
+      <!-- Section selected -->
+      <ng-container *ngIf="selectedSection">
+        <div class="at-detail-header">
+          <h5 class="mb-0">{{ selectedSection.label }}</h5>
+          <span class="text-muted ms-2">{{ selectedSection.articolo }}</span>
+          <span *ngIf="hasSchema(selectedSection)" class="badge bg-success ms-2">
+            <i class="bi bi-check-circle me-1"></i>Schema ANAC
+          </span>
+          <span *ngIf="getFileCount(selectedSection) > 0" class="badge bg-primary ms-2">
+            <i class="bi bi-files me-1"></i>{{ getFileCount(selectedSection) }} documenti
+          </span>
+          <span *ngIf="!hasContent(selectedSection)" class="badge bg-secondary ms-2">
+            <i class="bi bi-dash-circle me-1"></i>Nessun contenuto
+          </span>
+        </div>
+
+        <!-- Empty section -->
+        <div *ngIf="!hasContent(selectedSection)" class="text-center py-5">
+          <i class="bi bi-folder-x d-block mb-3 text-muted" style="font-size:48px"></i>
+          <p class="text-muted">Nessun contenuto trovato per questa sezione.</p>
+          <p class="small text-muted">La PA potrebbe non pubblicare dati oppure i dati non sono stati rilevati dal crawling.</p>
+        </div>
+
+        <!-- Extracted data (shown at top when available) -->
+        <div *ngIf="extractedData" class="card mb-3 border-start border-warning border-3 shadow-sm">
+          <div class="card-header bg-warning bg-opacity-10 border-0 d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-stars me-2 text-warning"></i><strong>Dati Estratti: {{ extractedData.docTitle }}</strong></span>
+            <span *ngIf="extractedData.completeness?.pct !== undefined">
+              <span class="badge" [ngClass]="extractedData.completeness.pct >= 70 ? 'bg-success' : extractedData.completeness.pct >= 40 ? 'bg-warning text-dark' : 'bg-danger'">
+                Completezza: {{ extractedData.completeness.pct }}%
+              </span>
+              <span *ngIf="extractedData.completeness.filled !== undefined" class="badge bg-light text-dark border ms-1">
+                {{ extractedData.completeness.filled }}/{{ extractedData.completeness.total }} campi
+              </span>
+            </span>
+          </div>
+          <div class="card-body">
+            <div *ngFor="let key of objectKeys(extractedData.data)" class="mb-2">
+              <span class="fw-bold text-primary small">{{ key }}</span>:
+              <span *ngIf="extractedData.data[key] !== null && extractedData.data[key] !== undefined">
+                {{ extractedData.data[key] }}
+              </span>
+              <span *ngIf="extractedData.data[key] === null || extractedData.data[key] === undefined" class="text-muted">&mdash;</span>
+            </div>
+            <details *ngIf="extractedData.report" class="mt-3">
+              <summary class="small text-muted cursor-pointer">
+                <i class="bi bi-journal-text me-1"></i>Report di estrazione
+              </summary>
+              <div class="mt-2 p-3 bg-light rounded small" [innerHTML]="parseMarkdown(extractedData.report)"></div>
+            </details>
+          </div>
+        </div>
+        <div *ngIf="extractLoading" class="text-center py-3">
+          <div class="spinner-border spinner-border-sm text-warning me-2"></div>
+          <span class="small text-muted">Estrazione dati in corso...</span>
+        </div>
+
+        <!-- Schema evaluation card -->
+        <div *ngIf="hasSchema(selectedSection) && getFileCount(selectedSection) > 0" class="card mb-3 shadow-sm border-0">
+          <div class="card-header bg-light border-0 d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-file-earmark-code me-2 text-primary"></i>
+              <strong>Valutazione Schema ANAC ({{ selectedSection.articolo }})</strong></span>
+            <button class="btn btn-sm"
+                    [ngClass]="schemaEvalDone ? 'btn-outline-success' : 'btn-outline-primary'"
+                    [disabled]="schemaEvalLoading"
+                    (click)="evaluateSchema()">
+              <i class="bi" [ngClass]="schemaEvalLoading ? 'spinner-border spinner-border-sm' : schemaEvalDone ? 'bi-check-circle' : 'bi-lightning'"></i>
+              {{ schemaEvalLoading ? 'Valutazione...' : schemaEvalDone ? 'Completata' : 'Valuta documenti' }}
+            </button>
+          </div>
+          <div class="card-body">
+            <p *ngIf="!schemaEvalDone && !schemaEvalLoading" class="text-muted small mb-0">
+              Premi "Valuta documenti" per identificare quali file sono compatibili con lo schema e richiedere l'estrazione dei dati strutturati.
+            </p>
+            <!-- Evaluation results -->
+            <div *ngIf="schemaEvalDone">
+              <div class="mb-2">
+                <span class="badge bg-success me-1"><i class="bi bi-check-circle me-1"></i>{{ getEligibleResults().length }} compatibili</span>
+                <span class="badge bg-secondary"><i class="bi bi-dash-circle me-1"></i>{{ getNotEligibleResults().length }} non compatibili</span>
+              </div>
+              <div *ngIf="getEligibleResults().length > 0" class="table-responsive">
+                <table class="table table-sm table-hover mb-0 align-middle small">
+                  <thead class="table-light"><tr><th>File</th><th>Schema</th><th>Score</th><th class="text-end">Estrai</th></tr></thead>
+                  <tbody>
+                    <tr *ngFor="let r of getEligibleResults()">
+                      <td class="text-truncate" style="max-width:250px" [title]="r.url">{{ r.title || r.url }}</td>
+                      <td><span class="badge bg-primary">{{ r.best?.schema_id || '?' }}</span></td>
+                      <td>
+                        <span class="badge" [ngClass]="(r.best?.score || 0) >= 70 ? 'bg-success' : (r.best?.score || 0) >= 40 ? 'bg-warning text-dark' : 'bg-secondary'">
+                          {{ r.best?.score || 0 }}/100
+                        </span>
+                      </td>
+                      <td class="text-end">
+                        <button class="btn btn-sm btn-warning"
+                                [disabled]="extractLoading"
+                                (click)="extractData(r.url, r.title || r.url, r.best?.schema_id || sectionData[selectedSection.id]?.schemaId)">
+                          <i class="bi bi-stars me-1"></i>Estrai
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Files table -->
+        <div *ngIf="getSectionFiles().length > 0" class="card mb-3 shadow-sm border-0">
+          <div class="card-header bg-light border-0">
+            <i class="bi bi-files me-2 text-primary"></i>
+            <strong>Documenti pubblicati ({{ getSectionFiles().length }})</strong>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 align-middle small">
+                <thead class="table-light">
+                  <tr>
+                    <th>Documento</th>
+                    <th>Percorso AT</th>
+                    <th>Tipo</th>
+                    <th class="text-end" style="width:220px">Azioni</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let f of getSectionFiles()">
+                    <td class="text-truncate" style="max-width:300px" [title]="fileTitle(f)">
+                      <i class="bi me-2" [ngClass]="fileIcon(f.url)"></i>{{ fileTitle(f) }}
+                    </td>
+                    <td class="text-truncate text-muted" style="max-width:250px;font-size:11px" [title]="f.path_text || ''">
+                      {{ f.path_text || f.path_labeled || '' }}
+                    </td>
+                    <td><span class="badge" [ngClass]="fileExtBadgeClass(f.url)">{{ fileExtLabel(f.url) }}</span></td>
+                    <td class="text-end text-nowrap">
+                      <!-- Extract button (if schema available) -->
+                      <button *ngIf="hasSchema(selectedSection)"
+                              class="btn btn-sm btn-outline-warning me-1"
+                              [disabled]="extractLoading"
+                              (click)="extractData(f.url, fileTitle(f), sectionData[selectedSection.id]?.schemaId)"
+                              title="Estrai dati strutturati">
+                        <i class="bi bi-stars"></i>
+                      </button>
+                      <!-- Bilancio button -->
+                      <button *ngIf="isBilancioFile(f)"
+                              class="btn btn-sm btn-outline-info me-1"
+                              (click)="runBilancioAnalysis(f)"
+                              title="Analisi Bilancio">
+                        <i class="bi bi-bar-chart-line"></i>
+                      </button>
+                      <!-- AI Sintesi button -->
+                      <button class="btn btn-sm btn-outline-secondary me-1"
+                              (click)="analyzeDocument(f.url)"
+                              title="Sintesi AI Veloce">
+                        <i class="bi bi-lightbulb"></i>
+                      </button>
+                      <!-- Download button -->
+                      <button class="btn btn-sm btn-primary"
+                              (click)="downloadFile(f.url)"
+                              title="Scarica">
+                        <i class="bi bi-download"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Branch tree -->
+        <div *ngIf="getSectionBranch()" class="card mb-3 shadow-sm border-0">
+          <div class="card-header bg-light border-0">
+            <i class="bi bi-diagram-3 me-2 text-warning"></i>
+            <strong>Sotto-albero dal crawl: {{ getSectionBranch()?.title || getSectionBranch()?.label || '' }}</strong>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" style="max-height:400px;overflow-y:auto">
+              <table class="table table-sm table-hover mb-0 align-middle" style="font-size:12px">
+                <thead class="table-light"><tr><th>Elemento</th><th style="width:80px">Tipo</th><th style="width:60px" class="text-end">Link</th></tr></thead>
+                <tbody>
+                  <tr *ngFor="let item of flattenBranch(getSectionBranch()!)">
+                    <td [style.paddingLeft.px]="item.depth * 20 + 12">
+                      <i class="bi me-2" [ngClass]="item.isFile ? fileIcon(item.node.url) : 'bi-folder2-open text-warning'"></i>
+                      {{ item.node.title || item.node.label || '(senza titolo)' }}
+                    </td>
+                    <td>
+                      <span *ngIf="item.isFile && item.node.url" class="badge" [ngClass]="fileExtBadgeClass(item.node.url)">
+                        {{ fileExtLabel(item.node.url) }}
+                      </span>
+                    </td>
+                    <td class="text-end">
+                      <a *ngIf="item.isFile && item.node.url" [href]="item.node.url" target="_blank"
+                         class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       AI MODAL
+       ═══════════════════════════════════════════════════ -->
+  <div *ngIf="showAiModal" class="at-modal-backdrop" (click)="closeAiModal()">
+    <div class="at-modal-content" (click)="$event.stopPropagation()">
+      <div class="at-modal-header">
+        <h6 class="mb-0"><i class="bi bi-lightbulb-fill me-2"></i>Sintesi AI Documento</h6>
+        <button class="btn-close" (click)="closeAiModal()"></button>
+      </div>
+      <div class="at-modal-body">
+        <div *ngIf="aiLoading" class="text-center py-4">
+          <div class="spinner-border text-primary"></div>
+          <p class="mt-2 text-muted small">Analisi in corso...</p>
+        </div>
+        <div *ngIf="!aiLoading && aiContent" [innerHTML]="aiContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       BILANCIO OFFCANVAS
+       ═══════════════════════════════════════════════════ -->
+  <div class="at-offcanvas bilancio-offcanvas" [class.open]="showBilancioPanel">
+    <div class="at-offcanvas-header">
+      <h6 class="mb-0"><i class="bi bi-bar-chart-line me-2"></i>Analisi Bilancio</h6>
+      <button class="btn-close" (click)="closeBilancioPanel()"></button>
+    </div>
+    <div class="at-offcanvas-body">
+      <!-- Loading -->
+      <div *ngIf="bilancioLoading" class="text-center py-5">
+        <div class="spinner-border text-primary" style="width:3rem;height:3rem"></div>
+        <p class="mt-3 text-muted">Analisi del bilancio in corso...</p>
+      </div>
+
+      <div *ngIf="!bilancioLoading && bilancioResult">
+        <!-- Hard error (not llm_invalid_json with raw_result) -->
+        <div *ngIf="bilancioResult.error && !(bilancioResult.error === 'llm_invalid_json' && bilancioResult.raw_result)" class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          <strong>Errore:</strong> {{ bilancioResult.error }}
+        </div>
+        <div *ngIf="bilancioResult.error === 'llm_invalid_json' && bilancioResult.raw_result" class="alert alert-warning mb-2">
+          <i class="bi bi-info-circle me-2"></i>
+          <strong>Analisi testuale:</strong> Il documento non contiene tabelle di bilancio standard.
+          L'AI ha fornito un'analisi descrittiva.
+        </div>
+
+        <!-- Non-success: AI response + raw JSON (two-column) -->
+        <div *ngIf="(bilancioResult.error === 'llm_invalid_json' && bilancioResult.raw_result) || (!bilancioResult.error && bilancioResult.status && bilancioResult.status !== 'success')" class="row g-2">
+          <div class="col-12 col-lg-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-white d-flex align-items-center justify-content-between">
+                <div class="fw-semibold"><i class="bi bi-chat-square-text me-2 text-primary"></i>Risposta AI</div>
+                <div *ngIf="bilancioResult.meta?.model" class="small text-muted">{{ displayModelName(bilancioResult.meta.model) }}</div>
+              </div>
+              <div class="card-body custom-scrollbar" style="height:56vh;overflow:auto">
+                <div *ngIf="bilancioResult.raw_result" [innerHTML]="parseMarkdown(bilancioResult.raw_result)"></div>
+                <div *ngIf="!bilancioResult.raw_result" class="text-muted small">Risposta AI non disponibile.</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-white d-flex align-items-center justify-content-between">
+                <div class="fw-semibold"><i class="bi bi-braces me-2 text-primary"></i>{{ bilancioResult.dataset ? 'Dataset (JSON)' : 'Output grezzo' }}</div>
+                <button class="btn btn-sm btn-outline-secondary" (click)="copyBilancioJson()"><i class="bi bi-clipboard me-1"></i>Copia</button>
+              </div>
+              <div class="card-body custom-scrollbar" style="height:56vh;overflow:auto">
+                <pre class="mb-0" style="white-space:pre-wrap"><code id="bilancioDatasetJson">{{ (bilancioResult.dataset || bilancioResult.raw_result || bilancioResult) | json }}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success: Charts + JSON (two-column) -->
+        <div *ngIf="!bilancioResult.error && bilancioResult.status === 'success'" class="row g-2">
+          <div class="col-12 col-lg-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-white d-flex align-items-center justify-content-between">
+                <div class="fw-semibold"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Risultati</div>
+                <div class="small text-muted">{{ bilancioResult.meta?.mode === 'deterministic' ? 'Analisi diretta' : displayModelName(bilancioResult.meta?.model) }}</div>
+              </div>
+              <div class="card-body custom-scrollbar" style="max-height:70vh;overflow:auto">
+                <div id="bilancioChartsContainer"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-white d-flex align-items-center justify-content-between">
+                <div class="fw-semibold"><i class="bi bi-braces me-2 text-primary"></i>Dettaglio tecnico</div>
+                <button class="btn btn-sm btn-outline-secondary" (click)="copyBilancioJson()"><i class="bi bi-clipboard me-1"></i>Copia JSON</button>
+              </div>
+              <div class="card-body custom-scrollbar" style="max-height:70vh;overflow:auto">
+                <pre class="mb-0" style="white-space:pre-wrap"><code id="bilancioDatasetJson">{{ bilancioResult.dataset | json }}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data quality (shown below for both paths) -->
+        <div *ngIf="bilancioResult.dataset?.data_quality" class="alert small mt-3 mb-0"
+             [ngClass]="(bilancioResult.dataset.data_quality.confidence || 0) >= 0.7 ? 'alert-success' : (bilancioResult.dataset.data_quality.confidence || 0) >= 0.3 ? 'alert-warning' : 'alert-secondary'">
+          <i class="bi bi-speedometer me-1"></i>
+          <strong>Attendibilit&agrave;:</strong> {{ (bilancioResult.dataset.data_quality.confidence || 0) * 100 | number:'1.0-0' }}%
+          <span *ngIf="bilancioResult.dataset.data_quality.missing_fields?.length" class="ms-2">
+            | Campi mancanti: {{ bilancioResult.dataset.data_quality.missing_fields.length }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="at-offcanvas-backdrop" *ngIf="showBilancioPanel" (click)="closeBilancioPanel()"></div>
+
+</div>

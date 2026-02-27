@@ -1,0 +1,67 @@
+<!--start tab-->
+
+<div [ngClass]="options?.vertical ? 'row' : ''" [id]="id">
+  <nav *ngIf="!options?.vertical">
+    <div class="nav nav-tabs" role="tablist">
+      <button
+        *ngFor="let tab of options?.tabs"
+        class="nav-link"
+        [ngClass]="{
+          disabled: tab?.disabled === true,
+          active: tab?.active === true
+        }"
+        id="{{ tab?.id }}"
+        data-toggle="tab"
+        [attr.data-target]="'#content_' + tab?.id"
+        [attr.aria-controls]="tab?.id"
+        [attr.aria-selected]="tab?.active ? true : false"
+        (click)="action(tab?.action)"
+      >
+        <img *ngIf="tab?.icon" class="icon me-3" [attr.aria-hidden]="innerWidth? 'false' : 'true'" [src]="tab?.icon" [alt]="tab?.label" />
+        {{ innerWidth && tab?.icon ? '' : tab?.label }}
+      </button>
+    </div>
+  </nav>
+
+  <div
+    *ngIf="options?.vertical"
+    class="col-4 col-md-3"
+    [ngClass]="options?.invertedVertical ? 'flex-row-reverse' : ''"
+  >
+    <div
+      class="nav nav-tabs nav-tabs-vertical"
+      role="tablist"
+      aria-orientation="vertical"
+    >
+      <button
+        *ngFor="let tab of options?.tabs"
+        class="nav-link"
+        [ngClass]="{
+          disabled: tab?.disabled === true,
+          active: tab?.active === true
+        }"
+        id="{{ tab?.id }}"
+        data-toggle="tab"
+        [attr.data-target]="'#content_' + tab?.id"
+        (click)="action(tab?.action)"
+        [attr.aria-controls]="tab?.id"
+        [attr.aria-selected]="tab?.active ? true : false"
+        >{{ tab?.label }}
+        <div
+          *ngIf="tab?.icon"
+          [ngClass]="options?.invertedVertical ? 'ms-3' : 'me-3'"
+        >
+          <img class="icon" [src]="tab?.icon" alt="img" />
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <div [ngClass]="options?.vertical ? 'col-8 col-md-9' : ''">
+    <div class="tab-content">
+      <ng-content></ng-content>
+    </div>
+  </div>
+</div>
+
+<!--end tab-->

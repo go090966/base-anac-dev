@@ -1,0 +1,1 @@
+memberSearchIndex = [{"p":"it.anticorruzione.dev.starterkitlib","c":"Test","l":"Test()","url":"%3Cinit%3E()"}]

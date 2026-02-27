@@ -1,0 +1,100 @@
+<!-- Modifica Metadati – Layout TSPL -->
+
+<!-- Page header -->
+<div class="mb-4">
+  <h1 class="tspl-page-title">Modifica Metadati</h1>
+  <p class="tspl-page-subtitle" *ngIf="document">
+    Documento: <code style="color: var(--tspl-secondary);">{{ document.id }}</code>
+    <span *ngIf="selectedIndex"> — Indice: <strong>{{ selectedIndex }}</strong></span>
+  </p>
+</div>
+
+<!-- Torna indietro -->
+<div class="mb-3">
+  <button class="btn btn-outline-primary btn-sm" (click)="onCancel()">
+    <i class="fas fa-arrow-left mr-1"></i> Torna alla lista
+  </button>
+</div>
+
+<!-- Error Alert -->
+<div *ngIf="error" class="tspl-alert tspl-alert-danger">
+  <div class="d-flex align-items-start justify-content-between">
+    <span><i class="fas fa-exclamation-triangle mr-2"></i>{{ error }}</span>
+    <button class="btn btn-sm" style="color: inherit; background: none; border: none; padding: 0;"
+            (click)="error = null"><i class="fas fa-times"></i></button>
+  </div>
+</div>
+
+<!-- Spinner -->
+<div *ngIf="loading" class="tspl-spinner">
+  <div class="spinner-border"></div>
+  <p>Caricamento documento...</p>
+</div>
+
+<!-- Info documento (read-only) -->
+<div *ngIf="!loading && document" class="tspl-card mb-4">
+  <div class="card-header">
+    <i class="fas fa-info-circle mr-1"></i> Informazioni Documento
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="tspl-table">
+        <thead>
+          <tr>
+            <th style="width: 200px">Campo</th>
+            <th>Valore</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ID</strong></td>
+            <td><code style="color: var(--tspl-secondary);">{{ document.id }}</code></td>
+          </tr>
+          <tr *ngFor="let field of displayFields">
+            <td><strong>{{ getFieldLabel(field) }}</strong></td>
+            <td>{{ getDocFieldValue(field) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Form modifica -->
+<div *ngIf="!loading && document && editableFields.length > 0" class="tspl-card">
+  <div class="card-header">
+    <i class="fas fa-pen mr-1"></i> Modifica Metadati
+  </div>
+  <div class="card-body">
+    <form [formGroup]="metadataForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <div class="col-md-6" *ngFor="let field of editableFields">
+          <div class="form-group mb-3">
+            <label [for]="field">{{ getFieldLabel(field) }}</label>
+            <input type="text" [id]="field" class="form-control" [formControlName]="field"
+                   [placeholder]="'Inserisci ' + getFieldLabel(field).toLowerCase()">
+          </div>
+        </div>
+      </div>
+
+      <hr style="border-color: var(--tspl-border);">
+
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button type="button" class="btn btn-outline-primary" (click)="onCancel()">
+          <i class="fas fa-arrow-left mr-1"></i> Annulla
+        </button>
+        <button type="submit" class="btn btn-primary ml-2" [disabled]="saving || metadataForm.invalid">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm mr-1"></span>
+          <i class="fas fa-save mr-1" *ngIf="!saving"></i>
+          Salva Metadati
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Nessun campo modificabile -->
+<div *ngIf="!loading && editableFields.length === 0" class="tspl-alert tspl-alert-warning">
+  <i class="fas fa-exclamation-triangle mr-1"></i>
+  Nessun campo modificabile configurato per questo indice.
+</div>

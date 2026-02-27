@@ -1,0 +1,12 @@
+<div class="anac-titlePage" [innerHTML]="'esempio Form.IO' | translate | uppercase"></div>
+<p [innerHTML]="'ui-module.EsempioFormIO' | translate"></p>
+
+<lib-anac-button
+        [size]="buttonSize.md"
+        [color]="themeColor.primary"
+        (click)="routingForm()"
+      >
+      {{ 'esempio Form.IO' | translate }}
+</lib-anac-button>
+
+<anac-code-pag [codePage]="codePage"  role="contentinfo"></anac-code-pag>

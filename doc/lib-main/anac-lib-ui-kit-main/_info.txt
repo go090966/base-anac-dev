@@ -1,0 +1,99 @@
+#Info Generali:
+    ## workspace
+    ng new my-workspace --no-create-application
+    ## nome Libreria
+    ng g library @anac/anac-lib-<name>
+    ## build libreria
+    ng build --configuration production @anac/anac-lib-<name>
+    ##Pubblicazione DIST Libreria NPM:
+    npm publish --registry https://nexus....
+
+#credenziali accesso
+    in .npmrc
+    strict-ssl=false
+    registry=https://nexus....
+    _auth=<user>:<psw> in base 64
+    always-auth=true
+    email=<email>
+#versionamento
+    npm version patch  1.0.0 -> 1.0.1
+    npm version minor  1.0.0 -> 1.1.0
+    npm version major  1.0.0 -> 2.0.0
+#Istallazione esterna di anac-lib-ui-kit
+npm i --registry https://nexus.... @anac/anac-lib-ui-kit@x.x.x
+
+
+#build
+
+ ng build my-lib --watch
+ ng build --prod (fino a v.11)
+ ng build --configuration production (v.12)
+
+#npm link
+
+    ng build my-lib --watch
+
+    in app:
+    ERROR` inject() must be called from an injection context aggiungere:
+    --> There seems to be an issue when using `npm link` when consuming the library.
+        -  Solution: use projects.$name.architect.build.options.preserveSymlinks: true in the angular.json file of the client project, not the library.
+    angular.json:
+            -projects.app.architet.build.options:
+            {
+                vendorSourceMap: true,
+            }
+
+
+#DEBUG con npm link:
+
+    1. in the angular.json in projects.app.architect.build.options path there need to include
+        options: {
+            sourceMap: true,
+            vendorSourceMap: true,
+            preserveSymlinks: true, // <-- bonus - to use npm link ed libraries
+            // ...
+        }
+        .....
+        serve: {
+            builder: @angular-devkit/build-angular:dev-server,
+            options: {
+                ....
+                sourceMap: {
+                scripts: true,
+                styles: true,
+                vendor: true
+                },
+                .....
+            },
+    2. to avoid sourcemaps in production ensure (should be there by default)
+        configurations: {
+        production :{
+            sourceMap: false
+            // ...
+        }
+        }
+
+
+    npm i 'C://..../my-project/dist/my-lib'
+    ng serve  --source-map=true
+    import MyLibModule from {my-lib}
+
+
+
+### publish
+
+npm publish --registry http://127.0.0.1:4873 --ignore-scripts
+
+
+
+in tsconfig.json dell app angular
+  angularCompilerOptions: {
+    enableIvy: true,
+  }
+
+Angular però consiglia di non pubblicare il codice lib in full-ivy poichè il codice compilato può variare tra versioni angular.
+Da angular 12   consiglia di compilare parzialmente  ivy compilationMode:partial
+
+### upgrade version:
+ npm version <update_type>  | update_type: patch | major | minor
+

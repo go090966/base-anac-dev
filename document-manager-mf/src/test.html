@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Caricamento</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/zone.js@0.11.4/dist/zone.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/systemjs/dist/system.js"></script>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>Test di Caricamento</h1>
+        <div id="status" class="alert alert-info">
+            Inizializzazione...
+        </div>
+        <div id="details"></div>
+    </div>
+
+    <script>
+        const status = document.getElementById('status');
+        const details = document.getElementById('details');
+
+        function log(msg) {
+            console.log('[Test]', msg);
+            details.innerHTML += '<p>' + msg + '</p>';
+        }
+
+        log('JavaScript eseguito');
+
+        // Test 1: Zone.js
+        if (typeof Zone !== 'undefined') {
+            log('✅ Zone.js caricato');
+        } else {
+            log('❌ Zone.js NON caricato');
+        }
+
+        // Test 2: SystemJS
+        if (typeof System !== 'undefined') {
+            log('✅ SystemJS caricato');
+        } else {
+            log('❌ SystemJS NON caricato');
+        }
+
+        // Test 3: single-spa da CDN
+        System.import('https://cdn.jsdelivr.net/npm/single-spa@5.9.3/lib/system/single-spa.min.js')
+            .then(() => {
+                log('✅ single-spa caricato dalla CDN');
+                status.className = 'alert alert-success';
+                status.textContent = 'Tutti i test passati! Prova a caricare main.js';
+
+                // Prova a caricare main.js
+                return System.import('/main.js');
+            })
+            .then((module) => {
+                log('✅ main.js caricato con successo!');
+                log('Modulo: ' + JSON.stringify(Object.keys(module)));
+            })
+            .catch(err => {
+                log('❌ Errore: ' + err.message);
+                status.className = 'alert alert-danger';
+                status.textContent = 'Errore nel caricamento';
+            });
+    </script>
+</body>
+</html>

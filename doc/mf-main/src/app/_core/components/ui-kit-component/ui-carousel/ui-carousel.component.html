@@ -1,0 +1,47 @@
+<div class="anac-titlePage">CAROUSEL</div>
+<p [innerHTML]="'ui-module.CarouselTitle' | translate"></p>
+<ui-code-selection
+  [id]="'ui-code-car'"
+  [currentMode]="currentMode"
+  (selectMode)="currentMode = $event"
+>
+</ui-code-selection>
+<div
+  class="row d-flex justify-content-center"
+  *ngIf="currentMode === 'descrizione'"
+>
+  <div class="mt-2">
+    <lib-anac-carousel
+      [title]="'News'"
+      [elements]="elements"
+      [arrow]="false"
+      [readAll]="'/' + pathHome"
+      [readAllLabel]="readAllLabel"
+    >
+    </lib-anac-carousel>
+  </div>
+</div>
+
+<div *ngIf="currentMode === 'ts'">
+  <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_ts"
+      (click)="copyToClipboard(codeTS)">
+
+      <img class="copy-script-img" alt="copia script typescript" aria-label="copia script typescript"
+        [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+
+  <pre><code [highlight]="codeTS" [languages]="['typescript']"  [lineNumbers]="true"></code></pre>
+
+</div>
+
+<div *ngIf="currentMode === 'html'">
+
+  <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_html"
+      (click)="copyToClipboard(codeHTML)">
+
+      <img class="copy-script-img" alt="copia script html" aria-label="copia script html"
+        [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+  <pre><code [highlight]="codeHTML" [languages]="[currentMode]"  [lineNumbers]="true"></code></pre>
+
+</div>
+
+<anac-code-pag [codePage]="codePage" role="contentinfo"></anac-code-pag>

@@ -1,0 +1,10 @@
+@import "../../../shared-styles/anac-styles.scss";
+.btn-custom-transparent {
+    background: transparent !important;
+    color: $my-primary !important;
+    border-color: none !important;
+    border: 0cm !important;
+    &:focus {
+        box-shadow: none !important;
+    }
+}

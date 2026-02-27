@@ -1,0 +1,41 @@
+<div class="anac-titlePage">RADIO</div>
+<p [innerHTML]="'ui-module.RadioTitle' | translate"></p>
+<ui-code-selection [id]="'ui-code-title'" [currentMode]="currentMode" (selectMode)="currentMode = $event">
+</ui-code-selection>
+
+<div class="row d-flex justify-content-center mt-5" *ngIf="currentMode === 'descrizione'">
+    <div class="col-md-6 mb-5">
+        <div class="form-check">
+            <input name="gruppo1" type="radio" id="radio1" checked />
+            <label for="radio1">{{ "ui-module.Form5" | translate }}</label>
+        </div>
+        <div class="form-check">
+            <input name="gruppo1" type="radio" id="radio2" />
+            <label for="radio2">{{ "ui-module.Form6" | translate }}</label>
+        </div>
+        <div class="form-check">
+            <input name="gruppo1" type="radio" id="radio3" disabled />
+            <label for="radio3">{{ "ui-module.Form10" | translate }}</label>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="currentMode === 'ts'">
+    <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_ts"
+        (click)="copyToClipboard(codeTS)">
+  
+        <img class="copy-script-img" alt="copia script typescript" aria-label="copia script typescript"
+          [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+  
+    <pre><code [highlight]="codeTS" [languages]="['typescript']"  [lineNumbers]="true"></code></pre>
+</div>
+<div *ngIf="currentMode === 'html'">
+    <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_html"
+        (click)="copyToClipboard(codeHTML)">
+  
+        <img class="copy-script-img" alt="copia script html" aria-label="copia script html"
+          [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+  
+    <pre><code [highlight]="codeHTML" [languages]="[currentMode]"  [lineNumbers]="true"></code></pre>
+</div>
+<anac-code-pag [codePage]="codePage"  role="contentinfo"></anac-code-pag>

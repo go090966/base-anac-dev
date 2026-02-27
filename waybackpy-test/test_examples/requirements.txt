@@ -1,0 +1,20 @@
+# Wayback Machine API Test Application Requirements
+# Core dependencies
+streamlit>=1.28.0
+waybackpy>=3.0.6
+pandas>=2.0.0
+plotly>=5.15.0
+requests>=2.31.0
+
+# Optional but recommended for better performance
+numpy>=1.24.0
+pillow>=10.0.0
+
+# PDF processing libraries
+PyPDF2>=3.0.0
+pdfplumber>=0.9.0
+python-magic>=0.4.27
+
+# Development and testing (optional)
+mypy>=1.5.0
+pytest>=7.4.0

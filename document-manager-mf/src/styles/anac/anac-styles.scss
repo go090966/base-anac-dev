@@ -1,0 +1,135 @@
+/**
+ * ANAC Design System – Stili importati dalla libreria anac-lib-ui-kit
+ * Adattati per uso standalone senza dipendenza dalla libreria Angular.
+ * Basato su: doc/lib-main/anac-lib-ui-kit-main/projects/anac/anac-lib-ui-kit/src/lib/shared-styles/
+ */
+
+@import "./colors.scss";
+@import '~bootstrap-italia/dist/css/bootstrap-italia.min.css';
+
+/* ── Title Page ─────────────────────────────────────────────────── */
+.anac-titlePage {
+  color: $my-primary !important;
+  line-height: 1.5 !important;
+  text-transform: uppercase !important;
+  font-size: 24px !important;
+  font-weight: 600 !important;
+}
+
+/* ── Font Family ────────────────────────────────────────────────── */
+body,
+div,
+p,
+a,
+i,
+b,
+strong,
+span,
+li,
+th,
+tr,
+td,
+ul,
+table,
+.card-text,
+.card-body,
+.card .card-body .card-text,
+.card .it-card-footer .card-signature {
+  font-family: "Titillium Web", sans-serif;
+  color: $my-text;
+}
+
+/* ── Clickable ──────────────────────────────────────────────────── */
+.clickable {
+  cursor: pointer;
+}
+
+a.clickable {
+  color: $my-primary !important;
+  div {
+    color: $my-primary !important;
+  }
+}
+
+/* ── Invalid Input ──────────────────────────────────────────────── */
+.invalid-input {
+  color: $my-error !important;
+  font-size: 0.8rem !important;
+  font-weight: 400;
+}
+
+/* ── Table ──────────────────────────────────────────────────────── */
+.table > :not(caption) > * > * {
+  padding: 1rem 0.5rem;
+}
+
+.table {
+  color: $my-table-grigio;
+}
+
+tr {
+  color: $my-table-grigio;
+}
+
+td {
+  color: $my-text;
+}
+
+/* ── Alert closable ─────────────────────────────────────────────── */
+.alert-dismissible .close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0.8rem 1rem;
+  color: inherit;
+}
+
+button.close {
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+}
+
+.close {
+  float: right;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #000;
+  text-shadow: 0 1px 0 #fff;
+  opacity: 0.5;
+}
+
+/* ── Form Active ────────────────────────────────────────────────── */
+.form-group label {
+  transform: translateY(-75%);
+  font-size: 0.777rem;
+  overflow: visible;
+  color: $my-text !important;
+}
+
+/* ── Collapse ───────────────────────────────────────────────────── */
+.collapse-div {
+  border: 1px solid #e3e4e6;
+}
+
+/* ── Hover list ─────────────────────────────────────────────────── */
+li:hover {
+  background-color: $my-hover-list !important;
+}
+
+/* ── Placeholder ────────────────────────────────────────────────── */
+::placeholder {
+  color: $my-text !important;
+}
+
+/* ── Pagination fix ─────────────────────────────────────────────── */
+.pagination .page-item.disabled a.page-link {
+  color: #5b6f82 !important;
+  pointer-events: none;
+  background-color: transparent;
+}
+
+.pagination li:hover.disabled {
+  background-color: transparent !important;
+}

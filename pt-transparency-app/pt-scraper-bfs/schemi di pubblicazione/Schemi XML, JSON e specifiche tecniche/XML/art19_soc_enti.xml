@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Created with Liquid Studio 2020 (https://www.liquid-technologies.com) -->
+<ns:art19 xmlns:ns="dlgs33_1_0_0">
+    <ns:metadata>
+        <ambitoSoggettivo>Soggetto tenuto all'obbligo di pubblicazione</ambitoSoggettivo>
+        <codiceFiscale>12545878457</codiceFiscale>
+        <dataPubblicazioneSintesi>2023-01-17+01:00</dataPubblicazioneSintesi>
+        <licenza>IODL</licenza>
+    </ns:metadata>
+    <ns:schemaSocietaEdEnti>
+        <ns:proceduraSelettiva>
+            <ns:anno>2024</ns:anno>
+            <ns:stato>In corso</ns:stato>
+            <ns:denominazione>denom procedura A</ns:denominazione>
+            <ns:tipologia>Procedura per l'assunzione di personale a tempo indeterminato</ns:tipologia>
+            <ns:avvisiDiSelezione>https://www.mysite.com/avviso</ns:avvisiDiSelezione>
+            <ns:criteriModalita>https://www.mysite.com/criteri</ns:criteriModalita>
+            <ns:graduatorieFinali>https://www.mysite.com/graduatorie</ns:graduatorieFinali>
+        </ns:proceduraSelettiva>
+        <ns:proceduraSelettiva>
+            <ns:anno>2024</ns:anno>
+            <ns:stato>In corso</ns:stato>
+            <ns:denominazione>denom procedura B</ns:denominazione>
+            <ns:altraTipologia>Procedura alternativa</ns:altraTipologia>
+            <ns:avvisiDiSelezione>https://www.mysite.com/avviso</ns:avvisiDiSelezione>
+            <ns:criteriModalita>https://www.mysite.com/criteri</ns:criteriModalita>
+            <ns:graduatorieFinali>https://www.mysite.com/graduatorie</ns:graduatorieFinali>
+        </ns:proceduraSelettiva>
+
+    </ns:schemaSocietaEdEnti>
+</ns:art19>

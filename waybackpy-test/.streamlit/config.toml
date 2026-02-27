@@ -1,0 +1,34 @@
+[global]
+# Configurazioni globali per Streamlit
+
+# Disabilita la raccolta di statistiche di utilizzo
+gatherUsageStats = false
+
+# Mostra il menu di sviluppo
+developmentMode = false
+
+[server]
+# Configurazioni del server
+port = 8501
+address = "localhost"
+
+# Abilita CORS per sviluppo locale
+enableCORS = false
+enableXsrfProtection = false
+
+# Dimensione massima upload (100MB)
+maxUploadSize = 100
+
+[browser]
+# Configurazioni del browser
+gatherUsageStats = false
+serverAddress = "localhost"
+serverPort = 8501
+
+[theme]
+# Tema dell'applicazione
+primaryColor = "#1f77b4"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f2f6"
+textColor = "#262730"
+font = "sans serif"

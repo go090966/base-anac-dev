@@ -1,0 +1,16 @@
+@import "colors.scss";
+.list-item {
+    color: $my-primary !important;
+    cursor: pointer;
+    &:hover {
+        text-decoration: underline !important;
+    }
+}
+.dropdown-test {
+    align-self: center;
+}
+.title {
+    font-weight: 600;
+    font-size: 1.2em;
+    color: #005586;
+}

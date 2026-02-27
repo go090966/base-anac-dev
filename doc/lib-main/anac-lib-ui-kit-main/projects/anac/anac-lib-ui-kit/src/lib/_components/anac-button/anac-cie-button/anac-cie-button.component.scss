@@ -1,0 +1,35 @@
+.rounded-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: center;
+  -webkit-flex-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-box-align: center;
+  -webkit-flex-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  background-color: #fff;
+  margin-right: 1rem;
+}
+
+@media screen and (max-width: 576px) {
+  .login-btn {
+    min-width: 210px;
+    max-width: 250px;
+  }
+}
+.login-btn {
+  min-width: 210px;
+  max-width: 250px;
+}
+
+.borderL {
+  border-left: 1px solid white;
+  padding-left: 1rem;
+}

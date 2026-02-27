@@ -1,0 +1,172 @@
+<div [id]="id">
+    <div class="table-richieste-wrapper">
+        <div class="table-container bottom-table">
+            <div [ngClass]="option.scrollable ? 'overflow-auto h-400 scrollable-tab':'px-5'" [id]="id +'_scrollable'"
+                tabindex="0">
+                <table [id]="id + '_scrollable-table'" class="table" [ngClass]="
+                {
+                    'table-responsive-xs': option?.tableSize === 'xs' , 
+                    'table-responsive-sm': option?.tableSize === 'sm' , 
+                    'table-responsive-md': option?.tableSize === 'md' || !option?.tableSize ,                    
+                    'table-responsive-lg': option?.tableSize === 'lg' ,
+                    'table-responsive-xl': option?.tableSize === 'xl' ,
+                    'table-borders' : option?.borders===true,
+                    'table-alt' : option?.colors==='alternate'
+                }
+                    ">
+                    <caption class="d-none">caption</caption>
+                    <th style="display: none;" id="{{id + '_headerTabella'}}"></th>
+                    <thead>
+                        <ng-template [ngTemplateOutlet]="headTable"></ng-template>
+                    </thead>
+
+                    <tbody [ngClass]="
+                    {
+                       'dark-table' : option?.colors==='tableDark'
+                    }">
+                        <div *ngIf="option?.row; then tableOption else noTableOption"></div>
+                    </tbody>
+                </table>
+            </div>
+            <ng-template [ngTemplateOutlet]="tablePagination"></ng-template>
+        </div>
+    </div>
+</div>
+
+<ng-template #arrowUpDown>
+
+    <svg xmlns="http://www.w3.org/2000/svg" height="24" fill="currentColor" viewBox="0 -960 960 960" width="24">
+        <path
+            d="M480-92 254-318l37-39 189 187 189-187 37 39L480-92ZM290-604l-36-40 226-226 226 226-36 40-190-188-190 188Z" />
+    </svg>
+</ng-template>
+<ng-template #arrowUp>
+    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor">
+        <path d="m295-360-39-39 224-224 224 224-39 39-185-185-185 185Z" />
+    </svg>
+</ng-template>
+<ng-template #arrowDown>
+    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor">
+        <path d="M480-360 256-584l39-39 185 185 185-185 39 39-224 224Z" />
+    </svg>
+</ng-template>
+
+<ng-template #headTable>
+    <tr>
+        <th [id]="lab?.id + i + '_' + id" scope="col" *ngFor=" let lab of option?.labelColumns; index as i " 
+        [ngClass]="(!option?.colors || option?.colors==='alternate') ? '' :
+        (option?.colors==='headerDark' || option?.colors==='tableDark') ? 'dark-header' :
+        option?.colors==='headerLight' ? 'light-header' : ''"
+        [ngClass]="getOrder(lab) === 'desc' || getOrder(lab) === 'asc' ? 'borderOrder' : '' "
+        >
+            <div class="align-items-center d-flex th-item"  >
+                <div
+                    *ngIf="getIstanceOfString(lab);then content_no_order_string else lab?.order ? content_order : content_no_order ">
+                    here is ignored</div>
+                <ng-template #content_no_order_string>{{lab}}</ng-template>
+                <ng-template #content_no_order>
+                    <div class="d-flex">
+                        <div [ngbTooltip]="lab?.popover">
+                            <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                style="fill: #005586" *ngIf="lab?.popover" class="bi bi-exclamation-circle me-2 custom"
+                                viewBox="0 0 16 16">
+                                <path class="fill"
+                                    d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                                <path
+                                    d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z" />
+                            </svg>
+                        </div>
+                        {{lab.label}}
+                    </div>
+                </ng-template>
+                <ng-template #content_order>
+                    <div class="d-flex clickable" (click)="orderTable(lab)">
+                        <div [ngbTooltip]="lab?.popover">
+                            <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                style="fill: #005586" *ngIf="lab?.popover" class="bi bi-exclamation-circle me-2 custom"
+                                viewBox="0 0 16 16">
+                                <path class="fill"
+                                    d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                                <path
+                                    d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z" />
+                            </svg>
+                        </div>
+                        {{lab.label}}
+                        <div>
+                            <ng-template [ngTemplateOutlet]="arrowUp" *ngIf="getOrder(lab) === 'asc'"></ng-template>
+                            <ng-template [ngTemplateOutlet]="arrowDown" *ngIf="getOrder(lab) === 'desc'"></ng-template>
+                            <ng-template [ngTemplateOutlet]="arrowUpDown"
+                                *ngIf="getOrder(lab) !== 'desc' && getOrder(lab) !== 'asc'"></ng-template>
+                        </div>
+                    </div>
+                </ng-template>
+            </div>
+        </th>
+        <th [id]="id + '_azioniTh'" *ngIf="option?.actions" style="text-align-last: center; width: 10%;" [ngClass]="(!option?.colors || option?.colors==='alternate') ? '' :
+        (option?.colors==='headerDark' || option?.colors==='tableDark') ? 'dark-header' :
+        option?.colors==='headerLight' ? 'light-header' : ''">
+            {{ getActionLabel() }}
+        </th>
+    </tr>
+</ng-template>
+<ng-template #noTableOption>
+    <ng-content></ng-content>
+</ng-template>
+<ng-template #tableOption>
+    <tr class="clickable" *ngFor="let row of option?.row; index as i">
+        <td style="vertical-align: middle;" *ngFor="let field of row?.values">
+
+            <container-element [ngSwitch]="field.type">
+                <span *ngSwitchCase="'currency'" [ngbTooltip]="field.tooltipLabel"
+                    [placement]="field.tooltipPlacement">{{field.value | currency:'EUR':''}}</span>
+                <span *ngSwitchCase="'number'" [ngbTooltip]="field.tooltipLabel"
+                    [placement]="field.tooltipPlacement">{{field.value}}</span>
+                <span *ngSwitchCase="'date'" [ngbTooltip]="field.tooltipLabel"
+                    [placement]="field.tooltipPlacement">{{field.value}}</span>
+                <span *ngSwitchDefault [ngbTooltip]="field.tooltipLabel"
+                    [placement]="field.tooltipPlacement">{{field.value}}</span>
+            </container-element>
+
+        </td>
+        <td style="vertical-align: middle; height: 50px; width: 10%;" *ngIf="row.actions.length">
+
+            <div class="d-flex justify-content-center">
+                <div class="dropdown">
+                    <button
+                        class="btn p-0 btndrop dropdown-toggle d-flex align-items-center justify-content-center drop-custom"
+                        [id]="i + id+'_dropdownMenuButton'" data-toggle="dropdown" aria-label="azioni">
+                        <div class="icon icon-sm btn-scl">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                                class="bi bi-three-dots-vertical" viewBox="0 0 16 16" aria-hidden="true">
+                                <path
+                                    d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z" />
+                            </svg>
+                        </div>
+
+                    </button>
+                    <div class="dropdown-menu " [id]="i + id + '_listDropAnacTable'">
+                        <div class="link-list-wrapper menuClass">
+                            <ul class="link-list">
+                                <li (click)="action(act?.action)" *ngFor="let act of row.actions"><a
+                                        onclick="event.preventDefault()" tabindex="0" href="#"
+                                        class="list-item clickable">{{act.label}}</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </td>
+    </tr>
+    <tr *ngIf="!(option?.row?.length)">
+        <td colspan="100%">
+        </td>
+    </tr>
+</ng-template>
+<ng-template #tablePagination>
+    <div class="d-flex justify-content-center p-2" *ngIf="option?.pagination">
+        <!-- Paginazione -->
+        <lib-anac-pagination [option]="optionPagination" (pageChange)="handlePagination($event)">
+        </lib-anac-pagination>
+    </div>
+</ng-template>

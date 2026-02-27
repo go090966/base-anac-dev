@@ -1,0 +1,29 @@
+@import "../../../shared-styles/anac-styles.scss";
+
+.dropright .dropdown-toggle::after {
+    border-top: 0 solid transparent !important;
+    border-bottom: 0 solid transparent !important;
+}
+
+.dropleft .dropdown-toggle::after {
+    border-top: 0 solid transparent !important;
+    border-bottom: 0 solid transparent !important;
+}
+
+.btn-dropdown:hover {
+    text-decoration: underline;
+    color: $my-primary;
+}
+
+h3 {
+    color: $my-secondary !important;
+}
+
+li:hover {
+    background-color: $my-hover-list !important;
+}
+.disabledDropdownText{
+    pointer-events: none;
+    color: $my-primary-grigio;
+    text-decoration: none;
+}

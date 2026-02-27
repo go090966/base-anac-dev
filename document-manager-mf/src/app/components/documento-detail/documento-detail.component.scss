@@ -1,0 +1,36 @@
+.dm-documento-detail {
+  padding: 20px 0;
+
+  .dm-meta-info {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 4px;
+  }
+
+  .dm-meta-item {
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .dm-meta-label {
+    font-weight: 600;
+    color: #6c757d;
+  }
+
+  .dm-badge {
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    font-weight: 500;
+  }
+
+  .table-borderless td {
+    padding: 0.5rem 0;
+  }
+}

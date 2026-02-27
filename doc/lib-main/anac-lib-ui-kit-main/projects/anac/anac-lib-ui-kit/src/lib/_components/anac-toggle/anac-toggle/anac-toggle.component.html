@@ -1,0 +1,7 @@
+<div class="toggles align-items-center" [id]="id">
+    <label class="active">
+        {{label}}
+        <input type="checkbox" [(ngModel)]="value" (ngModelChange)="getValue($event)">
+        <span class="lever"></span>
+    </label>
+</div>

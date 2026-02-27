@@ -1,0 +1,41 @@
+@import "../../shared-styles/anac-styles.scss";
+
+.callout {
+    max-width: none !important;
+
+    .callout-title {
+        color: $my-text !important;
+    }
+}
+
+.callout.note .callout-title {
+    color: $my-primary;
+}
+
+.callout.note {
+    border-color: $my-primary;
+}
+
+.callout.success .callout-title {
+
+    color: $my-success !important;
+
+}
+
+.callout.warning .callout-title {
+
+    color: $my-warning !important;
+
+}
+
+.callout.danger .callout-title {
+
+    color: $my-error !important;
+
+}
+
+.callout.important .callout-title {
+
+    color: $my-success !important;
+
+}

@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Created with Liquid Studio 2020 (https://www.liquid-technologies.com) -->
+<ns:art19 xmlns:ns="dlgs33_1_0_0">
+    <ns:metadata>
+        <ambitoSoggettivo>Soggetto tenuto all'obbligo di pubblicazione</ambitoSoggettivo>
+        <codiceFiscale>12545878457</codiceFiscale>
+        <dataPubblicazioneSintesi>2023-01-17+01:00</dataPubblicazioneSintesi>
+        <licenza>IODL</licenza>
+    </ns:metadata>
+    <ns:schemaPubblicheAmministrazioni>
+        <ns:proceduraConcorsuale>
+            <ns:anno>2024</ns:anno>
+            <ns:stato>In corso</ns:stato>
+            <ns:denominazione>denom concorso</ns:denominazione>
+            <ns:tipologia>Concorso per l'assunzione di personale a tempo indeterminato</ns:tipologia>
+            <ns:bando>https://www.mysite.com</ns:bando>
+            <ns:criteriDiValutazione>https://www.mysite.com/criteri</ns:criteriDiValutazione>
+            <ns:traccia>
+                <ns:denominazione>traccia 1</ns:denominazione>
+                <ns:url>https://www.mysite.com/traccia_1</ns:url>
+            </ns:traccia>
+            <ns:traccia>
+                <ns:denominazione>traccia 2</ns:denominazione>
+                <ns:url>https://www.mysite.com/traccia_2</ns:url>
+            </ns:traccia>
+            <ns:graduatorieFinali>https://www.mysite.com/graduatorie</ns:graduatorieFinali>
+        </ns:proceduraConcorsuale>
+        <ns:proceduraConcorsuale>
+            <ns:anno>2024</ns:anno>
+            <ns:stato>In corso</ns:stato>
+            <ns:denominazione>denom concorso</ns:denominazione>
+            <ns:tipologia>Concorso per l'assunzione di personale a tempo indeterminato</ns:tipologia>
+            <ns:bando>https://www.mysite.com</ns:bando>
+            <ns:criteriDiValutazione>https://www.mysite.com/criteri</ns:criteriDiValutazione>
+            <ns:traccia>
+                <ns:denominazione>traccia 1</ns:denominazione>
+                <ns:url>https://www.mysite.com/traccia_1</ns:url>
+            </ns:traccia>
+            <ns:traccia>
+                <ns:denominazione>traccia 2</ns:denominazione>
+                <ns:url>https://www.mysite.com/traccia_2</ns:url>
+            </ns:traccia>
+            <ns:graduatorieFinali>https://www.mysite.com/graduatorie</ns:graduatorieFinali>
+        </ns:proceduraConcorsuale>
+
+    </ns:schemaPubblicheAmministrazioni>
+</ns:art19>

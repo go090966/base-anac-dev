@@ -1,0 +1,226 @@
+name: pt-transparency
+
+services:
+  redis:
+    image: ${REDIS_IMAGE:-redis:7-alpine}
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - backend
+
+  llm-gateway:
+    build:
+      context: ./llm-gateway
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: ./.env
+        required: false
+      - path: ./.llm.env
+        required: false
+    environment:
+      OLLAMA_API_BASE_URL: ${OLLAMA_API_BASE_URL:-http://host.docker.internal:11434/v1}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-llama3.2:latest}
+      GROQ_API_BASE_URL: https://api.groq.com/openai/v1
+      GROQ_FALLBACK_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      ROUTER_PREFER_GROQ: "true"
+      ROUTER_FORCE_OLLAMA: "false"
+      ROUTER_SKIP_SENSITIVE_CHECK: "true"
+      ROUTER_OLLAMA_TIMEOUT_SEC: ${ROUTER_OLLAMA_TIMEOUT_SEC:-240}
+    networks:
+      backend:
+        aliases:
+          - internal-llm-gateway
+    depends_on:
+      ollama:
+        condition: service_started
+
+  elasticsearch:
+    image: ${ELASTIC_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch:8.17.0}
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: ${ES_SECURITY_ENABLED:-false}
+      xpack.security.enrollment.enabled: "false"
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-changeme}
+      ES_JAVA_OPTS: ${ES_JAVA_OPTS:--Xms512m -Xmx512m}
+    ports:
+      - "${ES_BIND_ADDR:-127.0.0.1}:${ES_PORT:-9200}:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    networks:
+      - backend
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow\\&timeout=30s >/dev/null",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 8m
+
+  crawl4ai:
+    image: ${CRAWL4AI_IMAGE:-unclecode/crawl4ai:latest}
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: ${C4A_SECRET_KEY:-change-me-in-prod}
+      PYTHONUNBUFFERED: "1"
+    ports:
+      - "${C4A_BIND_ADDR:-127.0.0.1}:${C4A_PORT:-11235}:11235"
+    shm_size: "1gb"
+    volumes:
+      - ./data/crawled:/data
+    networks:
+      - backend
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:11235/health', timeout=5).read(); sys.exit(0)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  tree-service:
+    build:
+      context: ./tree-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      CRAWL4AI_BASE_URL: http://crawl4ai:11235
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      REDIS_URL: redis://redis:6379/0
+      TREE_ES_INDEX: ${TREE_ES_INDEX:-transparency-tree}
+      TREE_AUTH_ENABLED: ${TREE_AUTH_ENABLED:-false}
+      TREE_TREEVIEW_SCHEMA: ${TREE_TREEVIEW_SCHEMA:-tabella1}
+    ports:
+      - "${TREE_BIND_ADDR:-127.0.0.1}:${TREE_PORT:-8002}:8002"
+    networks:
+      - backend
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      crawl4ai:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=5).read(); sys.exit(0)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  pt-scraper-bfs:
+    build:
+      context: ./pt-scraper-bfs
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: ./.env
+        required: false
+      - path: ./.llm.env
+        required: false
+    environment:
+      PORT: 8080
+      TREE_SERVICE_URL: http://tree-service:8002
+      TREE_SERVICE_TOKEN: ${TREE_SERVICE_TOKEN:-internal}
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      REDIS_URL: redis://redis:6379/0
+      RAG_SERVICE_URL: http://rag-service:8090
+      RAG_SERVICE_TOKEN: ${RAG_SERVICE_TOKEN:-internal}
+      RAG_AUTH_ENABLED: ${RAG_AUTH_ENABLED:-true}
+      IPA_SYNC_ON_START: ${IPA_SYNC_ON_START:-true}
+      TREEVIEW_SCHEMA: ${TREEVIEW_SCHEMA:-tabella1}
+      GROQ_API_BASE_URL: http://internal-llm-gateway:8088/v1
+      GROQ_TIMEOUT_SEC: ${GROQ_TIMEOUT_SEC:-240}
+      PUBLISHING_SCHEMAS_DIR: /publishing-schemas
+    ports:
+      - "${BFS_BIND_ADDR:-127.0.0.1}:${BFS_PORT:-18081}:8080"
+    volumes:
+      - "./pt-scraper-bfs/schemi di pubblicazione:/publishing-schemas:ro"
+    networks:
+      - backend
+    depends_on:
+      tree-service:
+        condition: service_healthy
+      rag-service:
+        condition: service_started
+      llm-gateway:
+        condition: service_started
+
+  rag-service:
+    build:
+      context: ./rag-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: ./.env
+        required: false
+      - path: ./.llm.env
+        required: false
+    environment:
+      PORT: 8090
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      RAG_SERVICE_TOKEN: ${RAG_SERVICE_TOKEN:-internal}
+      RAG_AUTH_ENABLED: ${RAG_AUTH_ENABLED:-true}
+      GROQ_API_BASE_URL: http://internal-llm-gateway:8088/v1
+      GROQ_TIMEOUT_SEC: ${GROQ_TIMEOUT_SEC:-240}
+      EMBEDDINGS_API_BASE_URL: ${EMBEDDINGS_API_BASE_URL:-http://host.docker.internal:11434/v1}
+      EMBEDDINGS_API_KEY: ${EMBEDDINGS_API_KEY:-local}
+      EMBEDDINGS_MODEL: ${EMBEDDINGS_MODEL:-nomic-embed-text}
+    ports:
+      - "${RAG_BIND_ADDR:-127.0.0.1}:${RAG_PORT:-18090}:8090"
+    networks:
+      - backend
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+      llm-gateway:
+        condition: service_started
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  es_data:
+  redis_data:
+  ollama_data:

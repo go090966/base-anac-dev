@@ -1,0 +1,12 @@
+.long-text-field {
+  max-height: 200px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 8px 12px;
+  background: var(--tspl-surface-alt);
+  border-radius: var(--tspl-radius-sm);
+  border: 1px solid var(--tspl-border);
+}

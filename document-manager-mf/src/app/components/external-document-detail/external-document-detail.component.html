@@ -1,0 +1,104 @@
+<!-- Dettaglio Documento ES – Layout TSPL -->
+
+<!-- Page header -->
+<div class="mb-4">
+  <h1 class="tspl-page-title">Dettaglio Documento</h1>
+  <p class="tspl-page-subtitle" *ngIf="document">
+    Documento <code style="color: var(--tspl-secondary);">{{ document.id }}</code>
+    <span *ngIf="selectedIndex">
+      — Indice: <span class="tspl-badge tspl-badge-info">{{ selectedIndex }}</span>
+    </span>
+  </p>
+</div>
+
+<!-- Azioni -->
+<div class="d-flex gap-2 mb-4">
+  <button class="btn btn-outline-primary" (click)="goBack()">
+    <i class="fas fa-arrow-left mr-1"></i> Torna alla lista
+  </button>
+  <button class="btn btn-primary ml-2" (click)="goToEdit()" *ngIf="document">
+    <i class="fas fa-pen mr-1"></i> Modifica metadati
+  </button>
+</div>
+
+<!-- Error -->
+<div *ngIf="error" class="tspl-alert tspl-alert-danger">
+  <div class="d-flex align-items-start justify-content-between">
+    <span><i class="fas fa-exclamation-triangle mr-2"></i>{{ error }}</span>
+    <button class="btn btn-sm" style="color: inherit; background: none; border: none; padding: 0;"
+            (click)="error = null"><i class="fas fa-times"></i></button>
+  </div>
+</div>
+
+<!-- Spinner -->
+<div *ngIf="loading" class="tspl-spinner">
+  <div class="spinner-border"></div>
+  <p>Caricamento documento...</p>
+</div>
+
+<!-- Contenuto documento -->
+<div *ngIf="!loading && document">
+
+  <!-- Campi principali -->
+  <div class="tspl-card">
+    <div class="card-header">
+      <i class="fas fa-file-alt mr-1"></i> Informazioni documento
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="tspl-table">
+          <thead>
+            <tr>
+              <th style="width: 220px">Campo</th>
+              <th>Valore</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ID</strong></td>
+              <td><code style="color: var(--tspl-secondary); font-size: 13px;">{{ document.id }}</code></td>
+            </tr>
+            <tr *ngFor="let field of allFields">
+              <td>
+                <strong>{{ getFieldLabel(field) }}</strong>
+                <span *ngIf="isDisplayField(field)" class="tspl-badge tspl-badge-primary ml-1" style="font-size: 9px;">visibile</span>
+              </td>
+              <td>
+                <!-- URL cliccabile -->
+                <a *ngIf="isUrl(getFieldValue(field))"
+                   [href]="getFieldValue(field)" target="_blank" rel="noopener"
+                   style="word-break: break-all;">
+                  {{ getFieldValue(field) }}
+                  <i class="fas fa-external-link-alt ml-1" style="font-size: 11px;"></i>
+                </a>
+
+                <!-- Testo lungo in area espandibile -->
+                <div *ngIf="!isUrl(getFieldValue(field)) && isLongText(getFieldValue(field))"
+                     class="long-text-field">
+                  {{ getFieldValue(field) }}
+                </div>
+
+                <!-- Valore null -->
+                <span *ngIf="getFieldValue(field) == null" style="color: var(--tspl-muted); font-style: italic;">
+                  —
+                </span>
+
+                <!-- Valore normale -->
+                <span *ngIf="getFieldValue(field) != null && !isUrl(getFieldValue(field)) && !isLongText(getFieldValue(field))">
+                  {{ getFieldValue(field) }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="d-flex align-items-center justify-content-between">
+        <span>{{ allFields.length }} campi</span>
+        <span *ngIf="selectedIndex">Indice: <strong>{{ selectedIndex }}</strong></span>
+      </div>
+    </div>
+  </div>
+
+</div>

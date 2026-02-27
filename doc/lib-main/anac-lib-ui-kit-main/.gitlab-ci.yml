@@ -1,0 +1,78 @@
+image: $NODE_IMAGE
+
+include:
+- template: Security/SAST.gitlab-ci.yml
+- template: Jobs/Secret-Detection.gitlab-ci.yml
+
+stages:
+  - test
+  - build
+  - publish
+
+secret_detection:
+  stage: test
+  variables:
+    SECRETS_ANALYZER_VERSION: "5.1"
+    CI_DEFAULT_BRANCH: "$CI_COMMIT_BRANCH"
+  rules:
+    - if: '$CI_COMMIT_TAG != null'
+
+sast:
+  stage: test
+  after_script:
+  - chmod 644 gl-sast-report.json
+
+semgrep-sast:
+  rules:
+    - if: '$CI_COMMIT_TAG != null'
+nodejs-scan-sast:
+  rules:
+    - if: '$CI_COMMIT_TAG != null'
+
+build:
+  stage: build
+  only:
+    - tags
+  cache:
+    key: build-cache
+    paths:
+      - node_modules/
+      - lib/
+      - .npmrc
+    policy: push
+  variables:
+    CHROME_BIN: "/usr/bin/chromium-browser"
+  before_script:
+    - npm cache clean --force
+    - npm config set "//"${CI_SERVER_HOST}"/api/v4/packages/npm/:_authToken="${GITLAB_PULL_TOKEN_NPM}
+    - npm config set "@anacnpm:registry=https://"${CI_SERVER_HOST}"/api/v4/packages/npm/"
+    - npm install
+  script:
+    - set -x && apk update && apk upgrade && apk add --no-cache dumb-init udev ttf-freefont chromium  
+    - npm install puppeteer-core --silent   apk del --no-cache make gcc g++ python binutils-gold gnupg libstdc++ && rm -rf /usr/include   && rm -rf /var/cache/apk/* /root/.node-gyp /usr/share/man /tmp/* && echo
+    - npm run test:ci
+    - npm run build:prod
+    - npx mkdirp lib
+    - cp -r /builds/${CI_PROJECT_ROOT_NAMESPACE}/$CI_PROJECT_NAME/dist lib
+  artifacts:
+    paths:
+      - lib/
+
+publish:
+  stage: publish
+  dependencies:
+    - build
+  only:
+    - tags
+  cache:
+    key: build-cache
+    paths:
+      - node_modules/
+      - lib/
+      - .npmrc
+    policy: pull
+  script:
+    - cd lib/dist
+    - npm config set @${CI_PROJECT_ROOT_NAMESPACE}:registry=https://${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/
+    - npm config set //${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}
+    - npm publish

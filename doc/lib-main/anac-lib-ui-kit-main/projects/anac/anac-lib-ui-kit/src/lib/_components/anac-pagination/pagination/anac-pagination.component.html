@@ -1,0 +1,63 @@
+<div class="d-flex justify-content-center" *ngIf="option.collectionSize > 0" [id]="id + 'paginationDiv'">
+  <nav class="pagination-wrapper d-flex flex-row pagination-total" aria-label="Esempio di navigazione con total number"
+    [id]="id + 'paginationNav'">
+    <div class="d-none d-lg-flex">
+      <ng-template [ngTemplateOutlet]="Size" [ngTemplateOutletContext]="{ idPagination: 'lg' }"></ng-template>
+      <ng-template [ngTemplateOutlet]="Result"></ng-template>
+      <ng-template [ngTemplateOutlet]="Pagination" [ngTemplateOutletContext]="{ idPagination: 'lg' }"></ng-template>
+    </div>
+    <div class="d-block d-lg-none row">
+      <ng-template [ngTemplateOutlet]="Pagination" [ngTemplateOutletContext]="{ idPagination: 'mobile' }"></ng-template>
+      <ng-template [ngTemplateOutlet]="Result"></ng-template>
+      <div style="text-align: -webkit-center">
+        <ng-template [ngTemplateOutlet]="Size" [ngTemplateOutletContext]="{ idPagination: 'mobile' }"></ng-template>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<ng-template #Pagination let-idPagination="idPagination">
+  <ngb-pagination class="p-2" (click)="changePageNumber(pagination)" [pageSize]="option.pageSize" [maxSize]="3"
+    [rotate]="true" #pagination [collectionSize]="option.collectionSize" [(page)]="option.page"
+    [id]="id + idPagination + '_pagination'">
+    <ng-template class="clickable" ngbPaginationPrevious>
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-left"
+        viewBox="0 0 16 16" aria-hidden="true">
+        <path fill-rule="evenodd"
+          d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" />
+      </svg>
+    </ng-template>
+    <ng-template class="clickable" ngbPaginationNext>
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-right"
+        viewBox="0 0 16 16" aria-hidden="true">
+        <path fill-rule="evenodd"
+          d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" />
+      </svg>
+    </ng-template>
+  </ngb-pagination>
+</ng-template>
+
+<ng-template #Result>
+  <div class="mx-3 testoTotal" *ngIf="option.collectionSize > 0">
+    <div *ngIf="option?.language">
+      {{'ui-kit.mostrati' | translate}} {{ getNum() }}  {{'ui-kit.of' | translate}} {{ option.collectionSize }}  {{'ui-kit.risultati' | translate}}.
+    </div>
+    <div *ngIf="!option?.language">
+      {{ getNum() }} / {{ option.collectionSize }}
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #Size let-idPagination="idPagination">
+  <div class="p-2 pagination-span paginationDiv" [id]="id + idPagination + '_paginationDiv'">
+    <ng-select #MyNgSelect bindLabel="name" [searchable]="false" [clearable]="false" [(ngModel)]="option.pageSize"
+      name="paginazioneSelect" title="nPag" (change)="changePageSize()" [id]="id + idPagination + '_pageSizeID'"
+      [labelForId]="id + idPagination + '_pageSizeIDfor'"
+      [inputAttrs]="{'aria-label': id + idPagination + '_labelForNgInput'}">
+      <ng-option *ngFor="let opt of option.numOfPageSize" [value]="opt" selected>
+        <span class="numPage" style="overflow: auto;">{{ opt }} {{'ui-kit.elementi' | translate}}
+        </span>
+      </ng-option>
+    </ng-select>
+  </div>
+</ng-template>

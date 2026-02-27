@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ns2:art4bis xmlns:ns2="dlgs33_1_0_0">
+    <ns2:metadata>
+        <ambitoSoggettivo>Soggetto tenuto all'obbligo di pubblicazione</ambitoSoggettivo>
+        <codiceFiscale>12545878457</codiceFiscale>
+        <dataPubblicazioneSintesi>2024-09-12+02:00</dataPubblicazioneSintesi>
+        <licenza>IODL</licenza>
+    </ns2:metadata>
+    <ns2:sintesiPagamenti>
+        <ns2:datiIdentificativiDelPagamento>
+            <ns2:annoDiRiferimento>2024</ns2:annoDiRiferimento>
+            <ns2:trimestreDiRiferimento>2</ns2:trimestreDiRiferimento>
+            <ns2:uscitaCorrente>Contributi in conto esercizio</ns2:uscitaCorrente>
+            <ns2:importo>3800.0</ns2:importo>
+            <ns2:beneficiario>
+                <ns2:personaGiuridica>12345678987</ns2:personaGiuridica>
+            </ns2:beneficiario>
+        </ns2:datiIdentificativiDelPagamento>
+        <ns2:datiIdentificativiDelPagamento>
+            <ns2:annoDiRiferimento>2024</ns2:annoDiRiferimento>
+            <ns2:trimestreDiRiferimento>4</ns2:trimestreDiRiferimento>
+            <ns2:uscitaInContoCapitale>Investimenti in attivita' finanziarie</ns2:uscitaInContoCapitale>
+            <ns2:importo>3200.44</ns2:importo>
+            <ns2:beneficiario>
+                <ns2:personaFisica>Soggetto privato</ns2:personaFisica>
+            </ns2:beneficiario>
+        </ns2:datiIdentificativiDelPagamento>
+    </ns2:sintesiPagamenti>
+</ns2:art4bis>

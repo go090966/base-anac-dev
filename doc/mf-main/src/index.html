@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <title>Angular Anac UI-KIT</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+
+<body>
+  <!-- Debug Info -->
+  <div id="debug-info" style="position: fixed; top: 0; left: 0; right: 0; background: #f0f0f0; padding: 10px; font-family: monospace; font-size: 12px; z-index: 9999;">
+    <div>Loading UI-Kit App... <span id="status">Initializing</span></div>
+    <div id="errors" style="color: red;"></div>
+  </div>
+
+  <ui-kit-app-root></ui-kit-app-root>
+
+  <script src="https://cdn.jsdelivr.net/npm/systemjs@6.14.3/dist/system.min.js"></script>
+
+  <!-- Debug Script -->
+  <script>
+    // Track loading status
+    const statusEl = document.getElementById('status');
+    const errorsEl = document.getElementById('errors');
+    const errors = [];
+
+    function updateStatus(msg) {
+      statusEl.textContent = msg;
+      console.log('[UI-Kit Debug]', msg);
+    }
+
+    function addError(msg) {
+      errors.push(msg);
+      errorsEl.innerHTML = errors.map(e => '❌ ' + e).join('<br>');
+      console.error('[UI-Kit Debug]', msg);
+    }
+
+    // Override console.error to capture errors
+    const originalError = console.error;
+    console.error = function() {
+      const msg = Array.from(arguments).join(' ');
+      addError(msg);
+      originalError.apply(console, arguments);
+    };
+
+    // Check SystemJS
+    if (typeof System === 'undefined') {
+      addError('SystemJS not loaded');
+    } else {
+      updateStatus('SystemJS loaded');
+    }
+
+    // Monitor DOM changes
+    const observer = new MutationObserver(function(mutations) {
+      const appRoot = document.querySelector('ui-kit-app-root');
+      if (appRoot) {
+        updateStatus('ui-kit-app-root element found');
+        if (appRoot.innerHTML.trim()) {
+          updateStatus('ui-kit-app-root has content: ' + appRoot.innerHTML.substring(0, 100));
+          // Hide debug info after successful load
+          setTimeout(() => {
+            document.getElementById('debug-info').style.display = 'none';
+          }, 3000);
+        } else {
+          updateStatus('ui-kit-app-root is empty - waiting for Angular...');
+        }
+      }
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    // Timeout to check if app loads
+    setTimeout(() => {
+      const appRoot = document.querySelector('ui-kit-app-root');
+      if (appRoot && !appRoot.innerHTML.trim()) {
+        addError('Timeout: ui-kit-app-root still empty after 10 seconds');
+        addError('Angular may not be bootstrapping correctly');
+      }
+    }, 10000);
+
+    updateStatus('Debug initialized');
+  </script>
+</body>
+
+</html>

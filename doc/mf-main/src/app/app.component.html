@@ -1,0 +1,36 @@
+<div class="tspl-app" *ngIf="getLoadAuth()">
+  <header class="tspl-header">
+    <div class="tspl-header__inner">
+      <div class="tspl-brand">
+        <div class="tspl-logo" aria-hidden="true"></div>
+        <div>
+          <div class="tspl-brand__title">TSPL</div>
+          <div class="tspl-brand__subtitle">UI-KIT</div>
+        </div>
+      </div>
+      <div class="tspl-header__actions">
+        <span>Area riservata</span>
+      </div>
+    </div>
+  </header>
+  <div class="tspl-breadcrumb">
+    <lib-anac-breadcrumb role="region" aria-label="Breadcrumb"></lib-anac-breadcrumb>
+  </div>
+  <main class="tspl-main">
+    <div class="container-app-fix-sm">
+      <router-outlet></router-outlet>
+      <anac-lib-toasts></anac-lib-toasts>
+    </div>
+  </main>
+</div>
+
+<div *ngIf="!getLoadAuth()">
+  <div class="my-5">
+    <div class="w-100 p-0 m-0 row pt-5 d-flex justify-content-center">
+      <lib-anac-card [title]="" class="col-12 col-lg-6 col-xxl-4">
+        <p> Accesso al servizio...</p>
+      </lib-anac-card>
+    </div>
+  </div>
+</div>
+<lib-go-up-button></lib-go-up-button>

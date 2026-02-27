@@ -1,0 +1,19 @@
+{
+  "name": "@anacnpm/anac-lib-ui-kit",
+  "author": "DXC",
+  "description": "ANAC LIB - UI KIT",
+  "version": "1.0.13",
+  "peerDependencies": {
+    "@angular/common": "^12.2.0",
+    "@angular/core": "^12.2.0",
+    "bootstrap-italia": "2.0.0",
+    "@ng-select/ng-select": "^6.1.0",
+    "@ng-bootstrap/ng-bootstrap": "^5.1.4"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@types/jquery": "^3.5.14"
+  }
+}

@@ -1,0 +1,32 @@
+<div class="d-flex justify-content-center my-4" [id]="id">
+  <lib-anac-button
+    [id]="id + '_btn-out'"
+    class="px-1"
+    [size]="buttonSize.md"
+    [color]="themeColor.primary"
+    [outline]="currentMode !== 'descrizione'"
+    (click)="selezionaSezione(descrizione)"
+  >
+    Output
+  </lib-anac-button>
+  <lib-anac-button
+    [id]="id + '_ts'"
+    class="px-1"
+    [size]="buttonSize.md"
+    [color]="themeColor.primary"
+    [outline]="currentMode !== 'ts'"
+    (click)="selezionaSezione(ts)"
+  >
+    Typescript
+  </lib-anac-button>
+  <lib-anac-button
+    [id]="id + '_btn-html'"
+    class="px-1"
+    [size]="buttonSize.md"
+    [color]="themeColor.primary"
+    [outline]="currentMode !== 'html'"
+    (click)="selezionaSezione(html)"
+  >
+    HTML
+  </lib-anac-button>
+</div>

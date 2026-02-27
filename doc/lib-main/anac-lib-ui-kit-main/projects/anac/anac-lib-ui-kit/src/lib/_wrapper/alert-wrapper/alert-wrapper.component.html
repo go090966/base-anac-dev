@@ -1,0 +1,25 @@
+<div class="row w-100">
+    <div class="alert anac-alert w-100" [ngClass]="{
+        'alert-success': type === 'success',
+        'alert-warning': type === 'warning',
+        'alert-info': type === 'info',
+        'alert-danger': type === 'danger',
+        'alert-dismissible fade show': closable,
+        'col-12': !size || size === 'lg',
+        'col-12 col-md-8 col-lg-6': size === 'md',
+        'col-12 col-md-8 col-lg-6 col-xl-3': size === 'sm'
+    }" [id]="id" role="alert" aria-atomic="true" >
+        <div *ngIf="title">
+            <div class="alert-heading anac-title-alert" role="region" aria-label="Alert heading">{{title}}</div>
+        </div>
+        <div *ngIf="closable" aria-label="Chiudi alert" role="region">
+            <button (click)="close()" type="button" class="close" data-dismiss="alert" aria-label="Chiudi">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div>
+            <ng-content></ng-content>
+        </div>
+
+    </div>
+</div>

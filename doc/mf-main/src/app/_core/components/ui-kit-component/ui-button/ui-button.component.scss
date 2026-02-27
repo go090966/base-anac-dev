@@ -1,0 +1,16 @@
+@import "colors.scss";
+.txtColor {
+  font-family: "Titillium Web", sans-serif;
+  color: $my-text;
+}
+@media screen and (max-width: 1120px) {
+  .displayBtn {
+    display: inline-block;
+    width: 100%;
+  }
+}
+.title {
+  font-weight: 600;
+  font-size: 1.2em;
+  color: #005586;
+}

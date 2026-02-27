@@ -1,0 +1,48 @@
+<div [id]="'stepper_' + id">
+    <div class="tras-stepper-wrapper mt-2" [id]="'stepper_header_' + id">
+        <div class="steppers" [id]="'stepBar_'+ id" *ngIf="step">
+            <ng-template [ngTemplateOutlet]="headerStepper"></ng-template>
+        </div>
+    </div>
+    <div id="stepper_body">
+        <div>
+            <ng-content></ng-content>
+        </div>
+        <div class="d-flex justify-content-between w-100 mt-4 mb-4" *ngIf="!option?.hideButton">
+            <ng-template [ngTemplateOutlet]="buttonStepper"></ng-template>
+        </div>
+    </div>
+</div>
+
+
+
+<ng-template #headerStepper>
+    <ul class="steppers-header">
+        <li *ngFor="let label of option?.stepperLabel; index as i" [id]="'step_'+id+'_'+(i+1)" class="'tras-stepper-li"
+            [ngClass]="{
+        'active' : step === (i+1),
+        'stepper-succ' : step > (i+1),
+        'clickable' : option?.clickable
+    }" (click)="clickStepper(i+1)">
+            <span class="steppers-number">
+                <span class="sr-only"></span>
+                {{(i+1)}}
+            </span>
+            <span class="ms-3">{{label | uppercase}}</span>
+            <span *ngIf="step===(i+1)" class="sr-only">Attivo</span>
+        </li>
+    </ul>
+</ng-template>
+
+<ng-template #buttonStepper>
+    <div>
+        <lib-anac-button *ngIf="(step > 1 && step <= option?.stepperLabel?.length)" (click)="stepPrecedente()"
+            [disabled]="getPreviusStep()" [size]="buttonSize.md" [color]="themeColor.primary" [outline]="true">
+            {{prev}}</lib-anac-button>
+    </div>
+    <div>
+        <lib-anac-button *ngIf="step < option?.stepperLabel?.length" (click)="stepSuccessivo()"
+            [disabled]="getNextStep()" [size]="buttonSize.md" [color]="themeColor.primary">{{next}}
+        </lib-anac-button>
+    </div>
+</ng-template>

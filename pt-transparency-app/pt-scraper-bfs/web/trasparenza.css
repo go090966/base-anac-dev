@@ -1,0 +1,29 @@
+/* trasparenza.css — Stili aggiuntivi per la pagina Struttura Trasparenza */
+
+/* Override per l'albero AT */
+#at-tree-container ul { margin: 0; padding: 0; }
+#at-tree-container li { list-style: none; }
+
+/* Smooth hover sulle righe tree */
+#at-tree-container [class*="tw-cursor-pointer"] {
+    transition: background-color 0.15s ease, border-left 0.15s ease;
+}
+
+/* Detail body scrollbar */
+#detail-body {
+    scrollbar-width: thin;
+    scrollbar-color: #ccc #f1f1f1;
+}
+
+/* Card header allineamento icona */
+.card-header i.bi { vertical-align: middle; }
+
+/* Table density */
+#detail-body .table td, #detail-body .table th {
+    padding: 0.5rem 0.75rem;
+}
+
+/* Responsive: su mobile il layout diventa a colonna singola */
+@media (max-width: 768px) {
+    #at-tree-container { max-height: 300px; }
+}

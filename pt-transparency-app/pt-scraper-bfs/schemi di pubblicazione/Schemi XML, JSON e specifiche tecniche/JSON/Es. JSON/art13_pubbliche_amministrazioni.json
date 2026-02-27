@@ -1,0 +1,66 @@
+﻿{
+    "intestazione": {
+        "amministrazione": {
+            "codiceFiscale": "12345678901",
+            "ambitoSoggettivo": "Si"
+        },
+        "dataPubblicazione": "22/10/2024",
+        "dataUltimaModifica": "22/10/2024",
+        "annoDiRiferimento": 2024
+    },
+    "schemaPubblicheAmministrazioni": {
+        "organizzazione": [
+            {
+                "denominazione": "denominazione dell'Organo n.1",
+                "competenze": "descrizione delle competenze dell'Organo n.1",
+                "contatti": {
+                    "recapitoTelefonico": "06 123456",
+                    "postaElettronicaCertificata": "email@pec.it",
+                    "postaElettronicaOrdinaria": "email@email.it"
+                },
+                "uffici": [
+                    {
+                        "dirigenziale": true,
+                        "denominazione": "denominazione del primo ufficio appartenente all'Organo n.1",
+                        "competenze": "competenze dell'ufficio",
+                        "nominativoDirigente": "nome e cognome",
+                        "qualificaDirigente": "qualifica del dirigente"
+                    },
+                    {
+                        "dirigenziale": false,
+                        "denominazione": "denominazione del secondo ufficio appartenente all'Organo n.1",
+                        "competenze": "competenze dell'ufficio",
+                        "nominativoDirigente": "nome e cognome",
+                        "qualificaDirigente": "qualifica del dirigente"
+                    }
+                ]
+            },
+            {
+                "denominazione": "denominazione dell'Organo n.1",
+                "competenze": "descrizione delle competenze dell'Organo n.1",
+                "contatti": {
+                    "recapitoTelefonico": "06 123456",
+                    "postaElettronicaCertificata": "email@pec.it",
+                    "postaElettronicaOrdinaria": "email@email.it"
+                },
+                "uffici": [
+                    {
+                        "dirigenziale": true,
+                        "denominazione": "denominazione del primo ufficio appartenente all'Organo n.1",
+                        "competenze": "competenze dell'ufficio",
+                        "nominativoDirigente": "nome e cognome",
+                        "qualificaDirigente": "qualifica del dirigente"
+                    },
+                    {
+                        "dirigenziale": false,
+                        "denominazione": "denominazione del secondo ufficio appartenente all'Organo n.1",
+                        "competenze": "competenze dell'ufficio",
+                        "nominativoDirigente": "nome e cognome",
+                        "qualificaDirigente": "qualifica del dirigente"
+                    }
+                ]
+            }
+        ],
+        "organigramma": "http://mysyte.com/organigramma"
+    }
+}

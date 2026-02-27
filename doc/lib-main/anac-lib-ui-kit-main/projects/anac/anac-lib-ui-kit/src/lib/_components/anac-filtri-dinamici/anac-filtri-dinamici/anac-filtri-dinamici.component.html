@@ -1,0 +1,13 @@
+<div [id]="id" class="filterAnac row m-0 w-100 pt-2 px-2">
+    <div class="col-12 col-xl-1 col-md-12 filtro" (click)="animation()" id="filterImage" #filterImage>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-filter"
+            viewBox="0 0 16 16" aria-hidden="true">
+            <path
+                d="M6 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zm-2-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm-2-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z" />
+        </svg>
+        <strong aria-label="filtro label" role="region">{{filtro}}</strong>
+    </div>
+    <div class="col row w-100 sectionFilter p-0" id="filterElement" #filterElement>
+        <ng-content></ng-content>
+    </div>
+</div>

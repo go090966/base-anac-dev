@@ -1,0 +1,40 @@
+# URL di esempio per testare l'applicazione Wayback Machine API
+# Copia e incolla questi URL nell'applicazione per testare le diverse funzionalità
+
+# URL popolari e stabili per test di Availability
+https://www.google.com
+https://www.wikipedia.org
+https://www.github.com
+https://www.stackoverflow.com
+https://www.python.org
+
+# URL italiani per test locali
+https://www.governo.it
+https://www.ansa.it
+https://www.corriere.it
+https://www.gazzetta.it
+https://www.repubblica.it
+
+# URL tecnici e di sviluppo
+https://docs.python.org
+https://streamlit.io
+https://pandas.pydata.org
+https://plotly.com
+https://requests.readthedocs.io
+
+# URL per test CDX (con molti snapshot)
+https://www.cnn.com
+https://www.bbc.com
+https://www.nytimes.com
+https://www.theguardian.com
+
+# URL per test Save (pagine più piccole)
+https://httpbin.org/html
+https://example.com
+https://httpstat.us/200
+
+# Note:
+# - Gli URL più popolari hanno più snapshot disponibili
+# - Per i test CDX, usa range di date ampie (es: 2020-2024)
+# - Per i test Save, preferisci pagine leggere per tempi di risposta migliori
+# - Alcuni URL potrebbero non essere disponibili in certi periodi

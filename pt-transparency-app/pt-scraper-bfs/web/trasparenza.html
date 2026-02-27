@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Struttura Trasparenza - ANAC</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Tailwind & Fonts (Clone Style) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <script>
+      tailwind.config = {
+        prefix: 'tw-',
+        corePlugins: { preflight: false },
+        theme: {
+          extend: {
+            colors: { border: '#CCCCCC', primary: '#0066CC', secondary: '#F5F5F5' },
+            fontFamily: { sans: ['Titillium Web', 'sans-serif'] }
+          }
+        }
+      }
+    </script>
+
+    <style>
+        body { font-family: 'Titillium Web', sans-serif !important; background-color: #f8fafc; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #aaa; }
+        .modal-backdrop { z-index: 1050; }
+        .modal { z-index: 1055; }
+    </style>
+    <link rel="stylesheet" href="trasparenza.css">
+</head>
+<body class="tw-antialiased tw-min-h-screen tw-flex tw-flex-col tw-bg-white">
+
+    <!-- ─── Header (identico a index.html) ─── -->
+    <header class="tw-w-full tw-bg-white tw-shadow-sm tw-sticky tw-top-0 tw-z-40">
+        <!-- Slim Header -->
+        <div class="tw-bg-white tw-border-b tw-border-[#CCCCCC] tw-hidden lg:tw-block tw-py-1">
+            <div class="tw-container tw-mx-auto tw-max-w-[1248px] tw-px-6 tw-h-8 tw-flex tw-items-center tw-justify-between tw-text-[12px]">
+                <div class="tw-flex tw-items-center tw-gap-4 tw-text-[#0066CC]">
+                    <a href="#" class="tw-hover:underline tw-hover:text-[#003366]">Contattaci</a>
+                    <div class="tw-w-[1px] tw-h-3 tw-bg-gray-300"></div>
+                    <a href="#" class="tw-hover:underline tw-hover:text-[#003366]">Chiedilo ad ANAC</a>
+                </div>
+                <div class="tw-flex tw-items-center tw-gap-4">
+                    <div class="tw-flex tw-items-center tw-gap-2">
+                        <span class="tw-text-[#666666] tw-text-[10px] tw-uppercase tw-tracking-wider">Seguici su:</span>
+                        <div class="tw-flex tw-items-center tw-gap-2 tw-text-[#0066CC]">
+                            <a href="#"><i data-lucide="instagram" class="tw-w-3.5 tw-h-3.5"></i></a>
+                            <a href="#"><i data-lucide="linkedin" class="tw-w-3.5 tw-h-3.5"></i></a>
+                            <a href="#"><i data-lucide="twitter" class="tw-w-3.5 tw-h-3.5"></i></a>
+                            <a href="#"><i data-lucide="youtube" class="tw-w-3.5 tw-h-3.5"></i></a>
+                        </div>
+                    </div>
+                    <div class="tw-w-[1px] tw-h-3 tw-bg-gray-300"></div>
+                    <div class="tw-flex tw-items-center tw-gap-1 tw-text-[#333333] tw-cursor-pointer tw-font-bold tw-uppercase">
+                        <span>ITA</span>
+                        <i data-lucide="globe" class="tw-w-3.5 tw-h-3.5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Nav -->
+        <div class="tw-container tw-mx-auto tw-max-w-[1248px] tw-px-6">
+            <div class="tw-flex tw-h-auto tw-min-h-[88px] tw-items-center tw-justify-between tw-py-2">
+                <div class="tw-flex tw-items-center tw-gap-8 xl:tw-gap-12">
+                    <a href="/" class="tw-flex-shrink-0 tw-block">
+                        <div class="tw-relative tw-h-[45px] tw-w-[180px] lg:tw-h-[55px] lg:tw-w-[220px]">
+                            <img src="https://slelguoygbfzlpylpxfs.supabase.co/storage/v1/object/public/test-clones/73a61339-e4a8-4fd9-a1a1-b6b81198769d-anticorruzione-it/assets/images/anac-1.png"
+                                 alt="ANAC" class="tw-object-contain tw-object-left tw-w-full tw-h-full" />
+                        </div>
+                    </a>
+                    <div class="tw-hidden lg:tw-block">
+                        <nav>
+                            <ul class="tw-flex tw-items-center tw-gap-1 tw-mb-0 tw-ps-0">
+                                <li>
+                                    <a href="/" class="tw-bg-transparent tw-text-[#333333] hover:tw-text-[#0066CC] tw-font-bold tw-text-[15px] tw-uppercase tw-tracking-wide tw-p-2 tw-flex tw-items-center tw-font-sans">
+                                        Ricerca PA
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="/trasparenza" class="tw-bg-transparent tw-text-[#0066CC] tw-font-bold tw-text-[15px] tw-uppercase tw-tracking-wide tw-p-2 tw-flex tw-items-center tw-font-sans tw-border-b-2 tw-border-[#0066CC]">
+                                        Struttura Trasparenza
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+                <div class="tw-flex tw-items-center tw-gap-3">
+                    <div class="tw-hidden lg:tw-flex tw-items-center tw-gap-3">
+                        <button class="tw-rounded-full tw-bg-[#0066CC] tw-text-white tw-w-9 tw-h-9 tw-flex tw-items-center tw-justify-center tw-shadow-sm border-0">
+                            <i data-lucide="info" class="tw-h-5 tw-w-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ─── Main Content ─── -->
+    <main class="tw-flex-1 tw-flex tw-flex-col">
+
+        <!-- Hero -->
+        <section class="tw-relative tw-w-full tw-overflow-hidden tw-bg-[#E8F4F8]">
+            <div class="tw-absolute tw-inset-0 tw-z-0 tw-h-full tw-w-full">
+                <img src="https://slelguoygbfzlpylpxfs.supabase.co/storage/v1/object/public/test-clones/73a61339-e4a8-4fd9-a1a1-b6b81198769d-anticorruzione-it/assets/images/bg_hero_anac-2.jpg"
+                     alt="Sfondo" class="tw-object-cover tw-object-right-top tw-w-full tw-h-full" />
+            </div>
+            <div class="tw-relative tw-z-10 tw-container tw-mx-auto tw-max-w-[1200px] tw-px-6 tw-pt-[30px] tw-pb-[30px]">
+                <nav class="tw-mb-3" aria-label="Breadcrumb">
+                    <ol class="tw-flex tw-items-center tw-text-[14px] tw-ps-0 tw-mb-0">
+                        <li><a href="/" class="tw-text-[#0066CC]">Piattaforma Sperimentale</a></li>
+                        <li class="tw-mx-2 tw-text-[#666666]">/</li>
+                        <li class="tw-text-[#666666]" aria-current="page">Struttura Trasparenza</li>
+                    </ol>
+                </nav>
+                <div class="tw-flex tw-flex-col lg:tw-flex-row tw-items-start lg:tw-items-center tw-gap-4">
+                    <div class="tw-flex-1">
+                        <div class="tw-inline-flex tw-items-center tw-gap-2 tw-bg-[#0066CC]/10 tw-text-[#0066CC] tw-px-4 tw-py-1.5 tw-rounded-full tw-text-sm tw-font-medium tw-mb-2">
+                            <i data-lucide="scale" class="tw-w-4 tw-h-4"></i>
+                            <span>d.lgs. 33/2013</span>
+                        </div>
+                        <h1 class="tw-text-[24px] tw-font-bold tw-text-[#003366] tw-mb-1">Struttura Amministrazione Trasparente</h1>
+                        <p class="tw-text-[14px] tw-text-[#666666] tw-max-w-[600px]">
+                            Esplora le sezioni previste dal d.lgs. 33/2013, organizzate per articolo.
+                            Le sezioni coperte dagli schemi ANAC mostrano i dati strutturati estratti.
+                        </p>
+                    </div>
+                    <!-- PA Search inline -->
+                    <div class="tw-w-full lg:tw-w-[380px]">
+                        <label class="tw-text-[12px] tw-text-[#666666] tw-font-bold tw-uppercase tw-tracking-wider tw-mb-1 tw-block">Seleziona PA</label>
+                        <div class="tw-relative">
+                            <div class="tw-flex tw-items-stretch tw-shadow-sm">
+                                <input id="pa-search" type="search"
+                                    placeholder="Es. ANAC, Comune di Roma..."
+                                    class="tw-h-[42px] tw-w-full tw-rounded-l-[4px] tw-border tw-border-r-0 tw-border-[#CCCCCC] tw-bg-white tw-px-3 tw-text-[13px] tw-outline-none focus:tw-border-[#0066CC]" />
+                                <button id="pa-search-btn"
+                                    class="tw-flex tw-h-[42px] tw-w-[42px] tw-flex-none tw-items-center tw-justify-center tw-rounded-r-[4px] tw-bg-[#0066CC] tw-text-white border-0">
+                                    <i data-lucide="search" class="tw-h-5 tw-w-5"></i>
+                                </button>
+                            </div>
+                            <div id="search-results" class="list-group position-absolute w-100 shadow d-none" style="z-index: 1000; max-height: 250px; overflow-y: auto; top: 100%;"></div>
+                        </div>
+                        <div id="pa-badge" class="tw-mt-2 d-none">
+                            <span class="badge bg-primary tw-text-[12px] tw-py-1 tw-px-3">
+                                <i class="bi bi-building me-1"></i>
+                                <span id="pa-badge-name"></span>
+                                <button id="pa-badge-clear" class="btn-close btn-close-white ms-2" style="font-size: 0.5em;" aria-label="Rimuovi"></button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Coverage Stats Bar -->
+        <section class="tw-bg-white tw-border-b tw-border-[#E2E8F0] tw-py-3">
+            <div class="tw-container tw-mx-auto tw-max-w-[1248px] tw-px-6">
+                <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-4 tw-text-[13px]">
+                    <div class="tw-flex tw-items-center tw-gap-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span class="tw-text-[#333333] tw-font-bold" id="stat-covered">3</span>
+                        <span class="tw-text-[#666666]">sezioni con schema ANAC</span>
+                    </div>
+                    <div class="tw-w-[1px] tw-h-4 tw-bg-gray-300"></div>
+                    <div class="tw-flex tw-items-center tw-gap-2">
+                        <i class="bi bi-dash-circle text-secondary"></i>
+                        <span class="tw-text-[#333333] tw-font-bold" id="stat-uncovered">10</span>
+                        <span class="tw-text-[#666666]">sezioni senza schema</span>
+                    </div>
+                    <div class="tw-w-[1px] tw-h-4 tw-bg-gray-300"></div>
+                    <div class="tw-flex tw-items-center tw-gap-2">
+                        <div class="progress tw-w-[120px]" style="height: 6px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 23%;" id="stat-bar"></div>
+                        </div>
+                        <span class="tw-text-[#666666]" id="stat-pct">23%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main 2-Column Layout -->
+        <section class="tw-bg-gradient-to-b tw-from-[#F8FAFC] tw-to-white tw-py-6 tw-flex-grow tw-flex tw-flex-col">
+            <div class="tw-container tw-max-w-[1248px] tw-mx-auto tw-px-6 tw-flex-grow">
+                <div class="row h-100 g-4">
+
+                    <!-- LEFT: AT Article Tree -->
+                    <div class="col-md-4 col-lg-3 d-flex flex-column">
+                        <div class="tw-bg-white tw-rounded-xl tw-shadow-sm tw-border tw-border-[#E2E8F0] tw-flex-grow-1 tw-flex tw-flex-col tw-overflow-hidden" style="min-height: 600px;">
+                            <div class="tw-px-4 tw-py-3 tw-border-b tw-border-[#E2E8F0] tw-bg-gray-50 tw-flex tw-justify-between tw-items-center">
+                                <span class="tw-font-bold tw-text-[#333333] tw-text-[14px]">
+                                    <i class="bi bi-diagram-3 me-1"></i> Sezioni AT per Articolo
+                                </span>
+                            </div>
+                            <div class="tw-p-0 tw-overflow-auto tw-flex-grow-1 custom-scrollbar" id="at-tree-container">
+                                <!-- AT tree rendered by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Detail Panel -->
+                    <div class="col-md-8 col-lg-9 d-flex flex-column">
+                        <div class="tw-bg-white tw-rounded-xl tw-shadow-sm tw-border tw-border-[#E2E8F0] tw-flex-grow-1 tw-flex tw-flex-col tw-overflow-hidden">
+                            <!-- Detail Header -->
+                            <div class="tw-px-4 tw-py-3 tw-border-b tw-border-[#E2E8F0] tw-bg-gray-50 tw-flex tw-justify-between tw-items-center tw-flex-wrap tw-gap-2">
+                                <div>
+                                    <span class="tw-font-bold tw-text-[#003366] tw-text-[15px]" id="detail-title">Seleziona una sezione</span>
+                                    <span class="tw-text-[12px] tw-text-[#999999] tw-ml-2" id="detail-article"></span>
+                                </div>
+                                <div id="detail-badges" class="tw-flex tw-items-center tw-gap-2">
+                                    <!-- dynamic badges -->
+                                </div>
+                            </div>
+
+                            <!-- Detail Body -->
+                            <div class="tw-flex-1 tw-overflow-auto tw-p-4 custom-scrollbar" id="detail-body">
+                                <div class="tw-text-center tw-text-gray-400 tw-py-12">
+                                    <i data-lucide="list-tree" class="tw-w-16 tw-h-16 tw-mx-auto tw-mb-3 tw-opacity-40"></i>
+                                    <p class="tw-text-[14px] tw-text-[#999999]">Seleziona una sezione dall'albero per visualizzarne i dettagli.</p>
+                                    <p class="tw-text-[12px] tw-text-[#bbbbbb]">Le sezioni con schema ANAC mostreranno i dati strutturati.</p>
+                                </div>
+                            </div>
+
+                            <!-- Variant Tabs (shown only for schema sections) -->
+                            <div id="variant-tabs" class="tw-border-t tw-border-[#E2E8F0] tw-bg-gray-50 tw-px-4 tw-py-2 d-none">
+                                <!-- variant tabs rendered by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ─── Footer (identico a index.html) ─── -->
+    <footer class="tw-bg-[#0066CC] tw-text-white tw-pt-12">
+        <div class="tw-container tw-mx-auto tw-px-6 tw-max-w-[1248px]">
+            <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 lg:tw-grid-cols-4 tw-gap-8 tw-pb-12">
+                <div>
+                    <h3 class="tw-font-bold tw-text-[14px] tw-uppercase tw-mb-4 tw-tracking-wider tw-text-white">ARGOMENTI</h3>
+                    <ul class="tw-space-y-3 tw-text-[14px] tw-ps-0 tw-mb-0">
+                        <li><a href="#" class="tw-text-white">Per i cittadini</a></li>
+                        <li><a href="#" class="tw-text-white">Per le imprese</a></li>
+                        <li><a href="#" class="tw-text-white">Per le Amministrazioni Pubbliche</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="tw-font-bold tw-text-[14px] tw-uppercase tw-mb-4 tw-tracking-wider tw-text-white">CONTATTI</h3>
+                    <p class="tw-text-[14px] tw-text-white/90">Autorità Nazionale Anticorruzione</p>
+                    <p class="tw-text-[14px] tw-text-white/90">Via Minghetti, 10 - 00187 Roma</p>
+                </div>
+            </div>
+        </div>
+        <div class="tw-bg-[#003366] tw-text-white tw-py-4 tw-text-[14px]">
+            <div class="tw-container tw-mx-auto tw-px-6 tw-max-w-[1248px]">
+                <p class="tw-mb-0 text-center"></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AI Single File Modal -->
+    <div class="modal fade" id="aiModal" tabindex="-1">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header bg-light">
+            <h5 class="modal-title text-primary"><i class="bi bi-lightbulb-fill me-2"></i>Sintesi AI Documento</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div id="aiLoading" class="text-center py-5 d-none">
+                 <div class="spinner-border text-warning" role="status" style="width: 3rem; height: 3rem;"></div>
+                 <p class="mt-3 text-muted lead">L'Intelligenza Artificiale sta leggendo il documento...</p>
+            </div>
+            <div id="aiContent" class="p-2"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bilancio Offcanvas -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="bilancioOffcanvas" style="width: 600px;">
+      <div class="offcanvas-header bg-primary text-white">
+        <h5 class="offcanvas-title" id="bilancioOffcanvasTitle"><i class="bi bi-bar-chart-line me-2"></i>Analisi Bilancio</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+      </div>
+      <div class="offcanvas-body bg-light">
+        <div id="bilancioLoading" class="text-center py-5 d-none">
+             <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+             <h5 class="text-muted">Analisi Bilancio in corso...</h5>
+             <p class="small text-secondary">Questo processo potrebbe richiedere qualche minuto.</p>
+        </div>
+        <div id="bilancioContent" class="d-none">
+          <div class="accordion shadow-sm" id="bilancioAccordion"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="trasparenza.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

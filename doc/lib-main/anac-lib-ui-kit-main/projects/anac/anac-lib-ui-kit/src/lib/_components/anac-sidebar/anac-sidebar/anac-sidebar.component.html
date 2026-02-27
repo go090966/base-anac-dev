@@ -1,0 +1,55 @@
+<div class="sidebar-wrapper sidebar-container my-2" [id]="id">
+    <div class="title" tabindex="0">{{titolo?.toUpperCase()}}</div>
+    <div class="sidebar-linklist-wrapper">
+        <div class="link-list-wrapper">
+            <ul class="link-list">
+                <li *ngFor="let opt of option?.fields, index as i">
+                    <a class="list-item large medium right-icon clickable" attr.href="#collapse_{{i}}{{id}}"
+                        (click)="checkExpanded(i)" [id]="'idCollapse'+i+id" data-bs-toggle="collapse" attr.aria-expanded="{{isActive(opt)}}"
+                        attr.aria-controls="idCollapse{{i}}{{id}}" *ngIf="opt.fields?.length">
+                        <span class="list-item-title-icon-wrapper">
+                            <span class="uppercase">{{opt.label}}</span>
+                            <ng-template [ngTemplateOutlet]="arrowDown" *ngIf="!checkExpanded(i)"></ng-template>
+                            <ng-template [ngTemplateOutlet]="arrowUp" *ngIf="checkExpanded(i)"></ng-template>
+                        </span>
+                    </a>
+                    <ul [ngClass]="isActive(opt) ? 'link-sublist collapse show':'link-sublist collapse'" [id]="'collapse_'+i+id" *ngIf="opt.fields?.length">
+                        <li *ngFor="let subOpt of opt?.fields">
+                            <a class="list-item" [ngClass]="{
+                                'activeLink': getActiveLink(subOpt),
+                                'disabled': subOpt.disabled,
+                                'clickable': !subOpt.disabled
+                            }" (click)="goto(subOpt)" href="#" onclick="event.preventDefault()"><span
+                                    [ngClass]=" getActiveLink(subOpt) ? 'textBold capitalize':'capitalize'">{{subOpt.label}}</span></a>
+                        </li>
+                    </ul>
+                    <a class="list-item clickable" [ngClass]="{
+                            'activeLink': getActiveLink(opt),
+                            'disabled': opt.disabled,
+                            'clickable': !opt.disabled
+                        }" *ngIf="!opt.fields?.length" (click)="goto(opt)" href="#" onclick="event.preventDefault()">
+                        <span [ngClass]=" getActiveLink(opt) ? 'textBold capitalize':'capitalize'">{{opt.label}}</span></a>
+
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+
+
+
+<ng-template #arrowDown>
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-down"
+        viewBox="0 0 16 16">
+        <path fill-rule="evenodd"
+            d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
+    </svg>
+</ng-template>
+<ng-template #arrowUp>
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" fill="currentColor" class="bi bi-chevron-up"
+        viewBox="0 0 16 16">
+        <path fill-rule="evenodd"
+            d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708l6-6z" />
+    </svg>
+</ng-template>

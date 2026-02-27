@@ -1,0 +1,21 @@
+@import "../../../shared-styles/anac-styles.scss";
+
+.custom {
+    fill: $my-primary;
+    &:hover {
+        fill: white;
+        background-color: $my-primary;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+    &[aria-describedby] {
+        fill: white;
+        background-color: $my-primary;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+}
+
+.fill {
+    fill: $my-primary;
+}

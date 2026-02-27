@@ -1,0 +1,246 @@
+/* ──────────────────────────────────────────────────────
+   AT Analysis – Complete styles
+   ─────────────────────────────────────────────────────── */
+
+.at-analysis {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #f5f6fa;
+  overflow: hidden;
+}
+
+/* ── Header ─────────────────── */
+.at-topbar {
+  display: flex;
+  align-items: center;
+  padding: .5rem .75rem;
+  background: #fff;
+  border-bottom: 1px solid #dee2e6;
+  flex-shrink: 0;
+  gap: .5rem;
+
+  h5 { white-space: nowrap; }
+}
+
+.at-pa-search {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+/* ── Stats bar ──────────────── */
+.at-stats-bar {
+  padding: .45rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #e9ecef;
+  flex-shrink: 0;
+}
+
+/* ── Main layout ────────────── */
+.at-main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Left tree panel ────────── */
+.at-tree-panel {
+  width: 320px;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-right: 1px solid #dee2e6;
+  flex-shrink: 0;
+}
+
+.at-tree-header {
+  padding: .5rem .75rem;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e9ecef;
+  font-weight: 600;
+  font-size: .85rem;
+  color: #495057;
+}
+
+.at-tree-list {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.at-tree-item {
+  display: flex;
+  align-items: center;
+  padding: .45rem .75rem;
+  cursor: pointer;
+  border-bottom: 1px solid #f1f3f5;
+  transition: background .15s;
+
+  &:hover { background: #f8f9fa; }
+  &.selected { background: #e8f0fe; border-left: 3px solid #0D47A1; }
+}
+
+.at-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: .5rem;
+
+  &.at-dot-ok { background: #28a745; }
+  &.at-dot-schema { background: #ffffff; border: 2px solid #0D47A1; box-shadow: 0 0 0 2px rgba(13,71,161,.25); }
+  &.at-dot-empty { background: #dee2e6; }
+}
+
+.at-tree-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.at-tree-title {
+  font-size: .82rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.at-tree-sub {
+  font-size: .7rem;
+  color: #6c757d;
+}
+
+/* ── Right detail ───────────── */
+.at-detail-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  min-width: 0;
+}
+
+.at-detail-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  padding-bottom: .75rem;
+  border-bottom: 2px solid #e9ecef;
+}
+
+/* ── Table tweaks ───────────── */
+.table {
+  th { font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: #6c757d; }
+}
+
+.text-truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── AI modal overlay ───────── */
+.at-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.at-modal-content {
+  background: #fff;
+  border-radius: .5rem;
+  width: 680px;
+  max-width: 92vw;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 .5rem 2rem rgba(0,0,0,.25);
+}
+
+.at-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.at-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  font-size: .88rem;
+  line-height: 1.6;
+}
+
+/* ── Bilancio offcanvas ─────── */
+.at-offcanvas {
+  position: fixed;
+  top: 0;
+  right: -450px;
+  width: 440px;
+  height: 100vh;
+  background: #fff;
+  z-index: 1055;
+  box-shadow: -4px 0 16px rgba(0,0,0,.15);
+  display: flex;
+  flex-direction: column;
+  transition: right .3s ease;
+
+  &.open { right: 0; }
+
+  /* Wide variant for bilancio (two-column layout) */
+  &.bilancio-offcanvas {
+    width: 85vw;
+    max-width: 1200px;
+    right: -85vw;
+    &.open { right: 0; }
+  }
+}
+
+.at-offcanvas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .75rem 1rem;
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.at-offcanvas-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.at-offcanvas-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.3);
+  z-index: 1054;
+}
+
+/* ── Misc utilities ─────────── */
+.cursor-pointer { cursor: pointer; }
+
+.custom-scrollbar {
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-thumb { background: rgba(0,0,0,.15); border-radius: 3px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* ── Strategic report ───────── */
+.at-strategic-report {
+  padding: 1.25rem;
+  background: #fff;
+  border-bottom: 2px solid #0d6efd;
+  overflow-y: auto;
+  max-height: 70vh;
+  flex-shrink: 0;
+
+  .table { font-size: .82rem; }
+}

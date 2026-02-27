@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RAG Chat</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container py-4" style="max-width: 920px;">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <div class="h4 mb-0">Chat RAG</div>
+        <div class="text-muted small" id="metaLine">Sessione: -</div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary btn-sm" id="btnSources">
+          <i class="bi bi-journal-text me-1"></i>Fonti
+        </button>
+        <button class="btn btn-outline-secondary btn-sm" id="btnClear">
+          <i class="bi bi-trash3 me-1"></i>Pulisci
+        </button>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-body" style="height: 58vh; overflow: auto;" id="chatLog"></div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="input-group">
+          <input class="form-control" id="msgInput" placeholder="Scrivi una domanda..." />
+          <button class="btn btn-primary" id="btnSend"><i class="bi bi-send me-1"></i>Invia</button>
+        </div>
+        <div class="form-text text-muted">
+          La risposta arriva in streaming. Se non presente nei documenti, verrà indicato esplicitamente.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const qs = new URLSearchParams(window.location.search);
+    const sessionId = (qs.get('session') || '').trim();
+    const metaLine = document.getElementById('metaLine');
+    const chatLog = document.getElementById('chatLog');
+    const msgInput = document.getElementById('msgInput');
+    const btnSend = document.getElementById('btnSend');
+    const btnSources = document.getElementById('btnSources');
+    const btnClear = document.getElementById('btnClear');
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function appendBubble(role, html) {
+      const row = document.createElement('div');
+      row.className = 'd-flex mb-2 ' + (role === 'user' ? 'justify-content-end' : 'justify-content-start');
+      const bubble = document.createElement('div');
+      bubble.className = 'px-3 py-2 rounded-3 ' + (role === 'user' ? 'bg-primary text-white' : 'bg-white border');
+      bubble.style.maxWidth = '85%';
+      bubble.innerHTML = html;
+      row.appendChild(bubble);
+      chatLog.appendChild(row);
+      chatLog.scrollTop = chatLog.scrollHeight;
+      return bubble;
+    }
+
+    async function readSSEStream(resp, onEvent) {
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buf = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf('\\n\\n')) >= 0) {
+          const raw = buf.slice(0, idx);
+          buf = buf.slice(idx + 2);
+          const lines = raw.split('\\n');
+          let event = 'message';
+          let data = '';
+          for (const ln of lines) {
+            if (ln.startsWith('event:')) event = ln.slice(6).trim();
+            if (ln.startsWith('data:')) data += ln.slice(5).trim();
+          }
+          if (!data) continue;
+          let payload = null;
+          try { payload = JSON.parse(data); } catch (e) { payload = { raw: data }; }
+          onEvent(event, payload);
+        }
+      }
+    }
+
+    async function sendMessage(message) {
+      const msg = String(message || '').trim();
+      if (!msg) return;
+      if (!sessionId) {
+        appendBubble('assistant', `<div class="text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Sessione mancante nella URL.</div>`);
+        return;
+      }
+      appendBubble('user', esc(msg));
+      const assistantBubble = appendBubble('assistant', '<span class="text-muted">...</span>');
+      assistantBubble.dataset.acc = '';
+      btnSend.disabled = true;
+      msgInput.disabled = true;
+
+      try {
+        const resp = await fetch(`/api/rag/chat/${encodeURIComponent(sessionId)}/stream`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
+          body: JSON.stringify({ message: msg, top_k: 8 })
+        });
+        if (!resp.ok) {
+          const data = await resp.json().catch(() => ({}));
+          const det = data && data.detail ? String(data.detail) : `HTTP ${resp.status}`;
+          assistantBubble.innerHTML = `<div class="text-danger"><i class="bi bi-exclamation-triangle me-2"></i>${esc(det)}</div>`;
+          return;
+        }
+        assistantBubble.innerHTML = '';
+        let gotAny = false;
+        await readSSEStream(resp, (event, payload) => {
+          if (event === 'meta') {
+            const sources = (payload && payload.sources !== undefined) ? payload.sources : '-';
+            const modelRaw = payload && payload.model ? String(payload.model) : '';
+            const model = modelRaw.includes('/') ? modelRaw.split('/').pop() : modelRaw;
+            metaLine.textContent = model
+              ? `Sessione: ${sessionId} · Fonti: ${sources} · Modello: ${model}`
+              : `Sessione: ${sessionId} · Fonti: ${sources}`;
+            return;
+          }
+          if (event === 'sources') {
+            return;
+          }
+          if (event === 'token') {
+            gotAny = true;
+            const t = payload && payload.t ? String(payload.t) : '';
+            assistantBubble.dataset.acc = (assistantBubble.dataset.acc || '') + t;
+            assistantBubble.innerHTML = `<pre class="mb-0" style="white-space: pre-wrap;">${esc(assistantBubble.dataset.acc)}</pre>`;
+          }
+          if (event === 'error') {
+            const m = payload && payload.message ? String(payload.message) : 'Errore';
+            assistantBubble.innerHTML = `<div class="text-danger"><i class="bi bi-exclamation-triangle me-2"></i>${esc(m)}</div>`;
+          }
+          if (event === 'done') {
+            if (!gotAny && !assistantBubble.innerHTML) {
+              assistantBubble.innerHTML = `<div class="text-muted">Nessuna risposta.</div>`;
+            }
+          }
+        });
+      } catch (e) {
+        assistantBubble.innerHTML = `<div class="text-danger"><i class="bi bi-exclamation-triangle me-2"></i>${esc(e.message || String(e))}</div>`;
+      } finally {
+        btnSend.disabled = false;
+        msgInput.disabled = false;
+        msgInput.focus();
+      }
+    }
+
+    async function loadSources() {
+      if (!sessionId) return;
+      const box = appendBubble('assistant', '<span class="text-muted">Caricamento fonti…</span>');
+      try {
+        const r = await fetch(`/api/rag/sessions/${encodeURIComponent(sessionId)}/sources`);
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          const det = data && data.detail ? String(data.detail) : `HTTP ${r.status}`;
+          box.innerHTML = `<div class="text-danger"><i class="bi bi-exclamation-triangle me-2"></i>${esc(det)}</div>`;
+          return;
+        }
+        const sources = Array.isArray(data.sources) ? data.sources : [];
+        box.innerHTML = sources.length === 0
+          ? `<div class="text-muted">Nessuna fonte disponibile.</div>`
+          : `<div class="small text-muted mb-2">Fonti indicizzate:</div>` +
+            `<ul class="mb-0">` +
+            sources.slice(0, 50).map(s => `<li><a href="${esc(s.doc_url)}" target="_blank" rel="noopener">${esc(s.doc_title || s.doc_url)}</a></li>`).join('') +
+            `</ul>`;
+      } catch (e) {
+        box.innerHTML = `<div class="text-danger"><i class="bi bi-exclamation-triangle me-2"></i>${esc(e.message || String(e))}</div>`;
+      }
+    }
+
+    metaLine.textContent = sessionId ? `Sessione: ${sessionId}` : 'Sessione: -';
+    btnSend.addEventListener('click', () => sendMessage(msgInput.value));
+    msgInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendMessage(msgInput.value);
+    });
+    btnSources.addEventListener('click', loadSources);
+    btnClear.addEventListener('click', () => { chatLog.innerHTML = ''; });
+    msgInput.focus();
+  </script>
+</body>
+</html>

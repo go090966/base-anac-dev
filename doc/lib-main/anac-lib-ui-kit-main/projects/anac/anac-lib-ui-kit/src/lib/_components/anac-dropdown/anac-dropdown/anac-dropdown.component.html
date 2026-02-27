@@ -1,0 +1,94 @@
+<!--start dropdown-->
+
+<div [id]="id" [ngClass]="{
+  'dropleft': option?.droptype==='left',
+  'dropright':  option?.droptype==='right',
+  'dropup' :  option?.droptype==='up',
+  'dropdown' : !option?.fw
+  }">
+  <ng-template [ngTemplateOutlet]="Pointed" *ngIf="option?.dotsMenu"></ng-template>
+  <ng-template [ngTemplateOutlet]="Button" *ngIf="!option?.dotsMenu"></ng-template>
+  <div class="dropdown-menu" [ngClass]="{
+      '': !option?.fw,
+      'full-width': option?.fw
+    }" role="menu" aria-expanded="false">
+    <div [id]="id + '_anac-dropdown-list'" class="anac-dropdown-list">
+      <ng-template [ngTemplateOutlet]="ActionList"></ng-template>
+    </div>
+  </div>
+</div>
+
+<!--end dropdown-->
+
+<ng-template #Button>
+  <button type="button" class="btn dropdown-toggle" [ngClass]="{
+    'btn-dropdown': !option?.button,
+    'btn-primary' : option?.button && (!option?.color || option.color==='primary'),
+    'btn-secondary' : option?.button && option.color==='secondary',
+    'btn-danger' :  option?.button && option.color==='danger'
+  }" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+    {{label}}
+    <svg class="icon-expand icon icon-sm " [ngClass]="{
+      'icon-primary': !option?.button,
+      'icon-light': option?.button
+    }" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 30 16" aria-hidden="true">
+      <path *ngIf="!option?.droptype" fill-rule="evenodd"
+        d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
+      <path *ngIf="option?.droptype==='left'" fill-rule="evenodd"
+        d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" />
+      <path *ngIf="option?.droptype==='right'" fill-rule="evenodd"
+        d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" />
+      <path *ngIf="option?.droptype==='up'" fill-rule="evenodd"
+        d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708l6-6z" />
+    </svg>
+  </button>
+</ng-template>
+
+
+<ng-template #Pointed>
+  <div class="dropdown-toggle d-flex align-items-center justify-content-center drop-custom" id="dropdownMenuButton"
+    data-toggle="dropdown">
+    <div class="icon icon-sm btn-scl">
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+        class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
+        <path
+          d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z" />
+      </svg>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #ActionList>
+  <div class="link-list-wrapper">
+    <ul class="link-list" *ngIf="option?.azioni">
+        <li *ngFor="let act of option.azioni" [ngClass]="act?.disabled ? 'disabledDropdownText':''">
+          <div *ngIf="act.header && !act.divider">
+            <h3>{{act.label}}</h3>
+          </div>
+          <div *ngIf="!act?.header && !act?.divider" (click)="action(act?.function, act?.infoRoute)">
+            <a class="list-item active" [ngClass]="{
+              'large': act?.large===true,
+              'active': act?.active===true,          
+              'right-icon': act?.icon
+            }">
+              <span [ngClass]="act?.disabled ? 'disabledDropdownText':''">
+                {{act.label}}
+              </span>
+              <img class="icon icon-fluid icon-sm icon-primary" *ngIf="act?.icon"
+                [ngClass]="option?.fw? 'left' : 'right'" [src]="act?.icon" alt="img">
+            </a>
+          </div>
+          <div *ngIf="!act.header && act.divider">
+            <span class="divider"></span>
+          </div>
+        </li>
+    </ul>
+
+    <ng-template [ngTemplateOutlet]="NoListOption" *ngIf="!option?.azioni"></ng-template>
+
+  </div>
+</ng-template>
+
+<ng-template #NoListOption>
+  <ng-content></ng-content>
+</ng-template>

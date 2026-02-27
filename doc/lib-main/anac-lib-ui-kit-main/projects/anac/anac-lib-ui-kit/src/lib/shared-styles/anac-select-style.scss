@@ -1,0 +1,136 @@
+/* SELECT */
+.select-wrapper {
+  label {
+    color: $my-text !important;
+  }
+}
+
+.ng-select {
+  border: none !important;
+  border-bottom: 1px solid #5c6f82 !important;
+  padding-top: 0.45rem;
+
+  .ng-value-label {
+    overflow: auto;
+    font-size: initial;
+    white-space: nowrap;
+  }
+
+  .ng-select-container {
+    color: $my-primary-grigio;
+    background-color: #fff;
+    border-radius: 0px !important;
+    border: 0px solid !important;
+    min-height: 36px;
+    align-items: center;
+
+    .ng-clear-wrapper {
+      transform: translateY(20%);
+    }
+
+    .ng-arrow-wrapper {
+      transform: translateY(18%);
+    }
+
+    .ng-value-container {
+      height: 100%;
+      width: 100%;
+
+      .ng-placeholder {
+        color: $my-primary-grigio;
+        overflow: auto !important;
+        white-space: inherit !important;
+        font-size: initial;
+        height: 25px
+      }
+
+      padding-top: 10px;
+    }
+
+    input:disabled {
+      background-color: transparent !important;
+    }
+  }
+
+  // Active 
+  .ng-option.ng-option-selected,
+  .ng-option-selected.ng.option-marked {
+    color: #fff !important;
+  }
+
+  // Selected
+  .ng-option.ng-option-selected {
+    .ng-option-label {
+      color: $white !important;
+    }
+  }
+
+}
+
+
+.ng-option-selected {
+  //color: #fff !important;
+  text-decoration: none !important;
+  background-color: $my-primary !important;
+}
+
+.active .page-link {
+  color: $my-primary !important;
+  border: 1px solid $my-primary !important;
+  background-color: #fff !important;
+}
+
+.ng-select .ng-arrow-wrapper .ng-arrow {
+  border-color: $my-primary transparent transparent !important;
+
+  &:hover {
+    border-color: $my-text transparent transparent !important;
+  }
+}
+
+/* SELECT PAGINATION */
+
+.paginationDiv {
+  .ng-arrow-wrapper {
+    margin-top: 10px;
+  }
+
+  .numPage {
+    color: $my-title;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+
+
+  .ng-select.ng-select-opened>.ng-select-container .ng-arrow {
+    border-color: transparent transparent $my-title;
+  }
+
+  .ng-select {
+    border: none !important;
+    border-bottom: 1px solid #93b7db !important;
+    padding-top: 0.45rem;
+    color: $my-title !important;
+    border-radius: 0;
+    text-decoration: none;
+    font-weight: 600 !important;
+    -webkit-appearance: none;
+    max-width: fit-content;
+  }
+
+  .ng-select-container,
+  .ng-has-value {
+    padding-bottom: 10px !important;
+  }
+
+  .ng-option-selected {
+    color: #fff !important;
+    text-decoration: none !important;
+    background-color: $my-title !important;
+
+    .numPage {
+      color: #fff !important;
+    }
+  }
+}

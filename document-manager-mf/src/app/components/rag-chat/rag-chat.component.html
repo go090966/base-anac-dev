@@ -1,0 +1,332 @@
+<div class="tspl-rag-chat">
+
+  <!-- ══ Breadcrumb + title ══════════════════════════ -->
+  <div class="struttura-topbar">
+    <button class="btn btn-sm btn-outline-secondary me-2" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i>
+    </button>
+    <nav aria-label="breadcrumb" class="d-inline">
+      <ol class="breadcrumb mb-0 d-inline-flex">
+        <li class="breadcrumb-item"><a routerLink="/transparency">Trasparenza PA</a></li>
+        <li class="breadcrumb-item active">RAG Chat &mdash; {{ paName || paCode }}</li>
+      </ol>
+    </nav>
+    <button class="btn btn-sm btn-outline-primary me-2" (click)="changeAdministration()" title="Cambia amministrazione">
+      <i class="bi bi-building"></i> Cambia amministrazione
+    </button>
+    <span *ngIf="sessionCreated" class="badge bg-success ms-auto">Sessione attiva</span>
+  </div>
+
+  <!-- ══ Intro ═══════════════════════════════════════ -->
+  <div class="conformita-intro">
+    <div class="conformita-intro-inner">
+      <h5 class="mb-1"><i class="bi bi-chat-dots text-primary me-2"></i>RAG Chat — Analisi Documentale</h5>
+      <p class="mb-0 text-muted small">
+        Naviga la struttura del sito di <strong>{{ paName || paCode }}</strong>,
+        seleziona fino a <strong>{{ RAG_MAX_DOCS }} documenti PDF</strong> e avvia la sessione RAG
+        per conversare con l'AI sul contenuto dei documenti selezionati.
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ No PA warning ═══════════════════════════════ -->
+  <div *ngIf="!paCode" class="text-center py-5">
+    <div class="alert alert-warning d-inline-block">
+      <i class="bi bi-exclamation-triangle"></i>
+      Nessuna PA selezionata. Torna alla <a routerLink="/transparency">ricerca</a>.
+    </div>
+  </div>
+
+  <!-- ══ Loading ═════════════════════════════════════ -->
+  <div *ngIf="paCode && loadingTree" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+    <p class="text-muted mt-2">Caricamento struttura…</p>
+  </div>
+
+  <!-- ══ Main layout: row with 2 columns (AT style) ═ -->
+  <div *ngIf="paCode && !loadingTree" class="row g-2 mt-1 struttura-row">
+
+    <!-- ── LEFT: Tree panel (col-md-5) ───────────── -->
+    <div class="col-md-5">
+      <div class="tree-panel">
+        <div class="tree-header">
+          <span class="fw-bold"><i class="bi bi-folder2-open me-1"></i> Struttura Trasparenza</span>
+          <span class="badge bg-secondary badge-sm ms-auto" *ngIf="allFiles.length">
+            {{ allFiles.length }} doc
+          </span>
+        </div>
+        <div *ngIf="treeError && !loadingTree" class="alert alert-warning m-2 mb-0 small">
+          <i class="bi bi-exclamation-triangle"></i> {{ treeError }}
+        </div>
+        <div class="tree-body custom-scrollbar">
+
+          <!-- Tree navigation -->
+          <ng-container *ngIf="treeNodes.length; else noTree">
+            <ng-container *ngFor="let node of treeNodes">
+              <ng-container *ngTemplateOutlet="treeNodeTpl; context: { $implicit: node, depth: 0 }"></ng-container>
+            </ng-container>
+          </ng-container>
+          <ng-template #noTree>
+            <div class="text-muted text-center py-3 small">
+              <i class="bi bi-folder2 d-block mb-2" style="font-size:2rem;opacity:.3"></i>
+              Nessuna struttura disponibile.
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RIGHT: Detail / Chat panel (col-md-7) ── -->
+    <div class="col-md-7">
+      <div class="at-detail-panel">
+
+        <!-- ═══ FILE SELECTION MODE (no session yet) ═══ -->
+        <div *ngIf="!sessionCreated" class="file-selection-area">
+
+          <!-- Header -->
+          <div class="detail-header">
+            <h5 *ngIf="!activeTreeNode">
+              <i class="bi bi-file-earmark-text text-primary me-2"></i>
+              Tutti i documenti
+            </h5>
+            <h5 *ngIf="activeTreeNode">
+              <i class="bi bi-folder2-open text-warning me-2"></i>
+              {{ activeTreeNode.label || activeTreeNode.title }}
+            </h5>
+            <button *ngIf="activeTreeNode" class="btn btn-sm btn-outline-secondary" (click)="clearTreeFilter()">
+              <i class="bi bi-x me-1"></i>Tutti
+            </button>
+          </div>
+
+          <!-- Search -->
+          <div class="mb-2">
+            <input type="text" class="form-control form-control-sm"
+                   placeholder="Cerca documenti…"
+                   [(ngModel)]="fileSearchQuery">
+          </div>
+
+          <!-- Selection hint -->
+          <div class="detail-summary mb-2">
+            <span class="badge bg-info me-1">
+              <i class="bi bi-file-earmark-pdf"></i> {{ filteredFiles.length }} documenti
+            </span>
+            <span class="badge bg-light text-dark">
+              <i class="bi bi-check-circle text-success"></i>
+              {{ selectedFiles.size }}/{{ RAG_MAX_DOCS }} PDF selezionati
+            </span>
+          </div>
+
+          <!-- File list with checkboxes -->
+          <div class="detail-files">
+            <div class="file-row" *ngFor="let file of filteredFiles"
+                 [class.file-row-selected]="isFileSelected(file)"
+                 [class.file-row-pdf]="isPdf(file)"
+                 (click)="isPdf(file) ? toggleFileSelect(file) : null"
+                 [title]="file.url"
+                 [style.cursor]="isPdf(file) ? 'pointer' : 'default'">
+
+              <!-- Checkbox for PDFs — always visible -->
+              <label *ngIf="isPdf(file)" class="pdf-checkbox"
+                     (click)="$event.stopPropagation()">
+                <input type="checkbox"
+                       [checked]="isFileSelected(file)"
+                       [disabled]="!isFileSelected(file) && selectedFiles.size >= RAG_MAX_DOCS"
+                       (change)="toggleFileSelect(file)">
+                <span class="checkmark"></span>
+              </label>
+              <span *ngIf="!isPdf(file)" class="non-pdf-spacer"></span>
+
+              <i class="bi {{ getFileIcon(file) }}" style="font-size:1.1rem; flex-shrink:0"></i>
+              <div class="file-info">
+                <span class="file-name">{{ file.title || file.name || file.url }}</span>
+                <span *ngIf="file.path_labeled" class="file-path text-muted small d-block">{{ file.path_labeled }}</span>
+              </div>
+              <span *ngIf="isPdf(file)" class="badge bg-danger" style="font-size:.6rem; flex-shrink:0">
+                PDF
+              </span>
+              <span *ngIf="!isPdf(file)" class="badge bg-light text-muted" style="font-size:.6rem; flex-shrink:0">
+                non PDF
+              </span>
+            </div>
+            <div *ngIf="filteredFiles.length === 0" class="text-muted small text-center py-3">
+              <i class="bi bi-search"></i> Nessun documento trovato.
+            </div>
+          </div>
+
+          <!-- Selected files summary + action -->
+          <div class="rag-action-bar mt-2">
+            <div *ngIf="selectedFiles.size > 0" class="mb-2">
+              <div *ngFor="let f of selectedFileList" class="selected-file-tag">
+                <i class="bi bi-file-earmark-pdf text-danger" style="font-size:.7rem"></i>
+                <span>{{ f.title || f.name || f.url }}</span>
+                <button class="btn-remove" (click)="removeSelectedFile(f); $event.stopPropagation()" title="Rimuovi">
+                  <i class="bi bi-x"></i>
+                </button>
+              </div>
+            </div>
+            <div *ngIf="validationError" class="alert alert-danger small py-1 px-2 mb-2">
+              <i class="bi bi-exclamation-triangle me-1"></i>{{ validationError }}
+            </div>
+            <button class="btn btn-primary w-100"
+                    (click)="startRagSession()"
+                    [disabled]="!canStartRag">
+              <i class="bi" [ngClass]="validating || creatingSession ? 'bi-arrow-repeat spin' : 'bi-chat-dots'"></i>
+              {{ validating ? 'Validazione…' : creatingSession ? 'Creazione sessione…' : 'Avvia Chat RAG (' + selectedFiles.size + ' PDF)' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- ══ SESSION ACTIVE: Chat area ════════════ -->
+        <div *ngIf="sessionCreated" class="chat-wrapper">
+
+          <!-- Sources (deduplicated, compact) -->
+          <div class="sources-strip" *ngIf="sources.length && sources.length <= 6">
+            <span class="sources-label"><i class="bi bi-journal-bookmark"></i> Fonti:</span>
+            <span class="source-tag" *ngFor="let s of sources"
+                  [title]="s.doc_url || s.url || ''">
+              {{ s.doc_title || s.name || s.url || s }}
+            </span>
+          </div>
+
+          <!-- Selected docs reminder -->
+          <div class="selected-docs-bar" *ngIf="selectedFileList.length">
+            <span class="small text-muted"><i class="bi bi-file-earmark-pdf text-danger me-1"></i>Documenti in sessione:</span>
+            <span *ngFor="let f of selectedFileList" class="badge bg-light text-dark ms-1" style="font-size:.7rem">
+              {{ f.title || f.name || f.url }}
+            </span>
+          </div>
+
+          <!-- Messages -->
+          <div class="chat-messages" #chatBody>
+            <div *ngFor="let msg of messages"
+                 class="chat-message"
+                 [ngClass]="'msg-' + msg.role">
+              <div class="msg-avatar">
+                <i class="bi" [ngClass]="{
+                  'bi-person': msg.role === 'user',
+                  'bi-robot': msg.role === 'assistant',
+                  'bi-info-circle': msg.role === 'system'
+                }"></i>
+              </div>
+              <div class="msg-bubble">
+                <div class="msg-content" [innerHTML]="msg.htmlContent || msg.content"></div>
+                <div class="msg-time text-muted small">
+                  {{ msg.timestamp | date:'HH:mm' }}
+                  <span *ngIf="msg.streaming" class="streaming-indicator">
+                    <i class="bi bi-arrow-repeat spin"></i>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="messages.length === 0" class="text-center text-muted py-4">
+              <i class="bi bi-chat-dots" style="font-size:2rem"></i>
+              <p class="mt-2">Invia un messaggio per iniziare la conversazione</p>
+            </div>
+          </div>
+
+          <!-- Domande preimpostate (sempre visibili, sopra l'input) -->
+          <div *ngIf="showPresetQuestions" class="preset-questions">
+            <p class="small text-muted mb-2">Domande suggerite:</p>
+            <div class="preset-questions-buttons">
+              <button *ngFor="let q of PRESET_QUESTIONS"
+                      type="button"
+                      class="btn btn-outline-primary btn-sm preset-question-btn"
+                      (click)="sendSuggestion(q)">
+                {{ q }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Input bar -->
+          <div class="chat-input-bar">
+            <textarea #messageInput
+                      class="form-control"
+                      [(ngModel)]="userInput"
+                      (keydown)="onKeyDown($event)"
+                      placeholder="Scrivi una domanda sui documenti…"
+                      rows="2"
+                      [disabled]="sending"></textarea>
+            <button class="btn btn-primary send-btn"
+                    (click)="sendMessage()"
+                    [disabled]="!userInput.trim() || sending">
+              <i class="bi" [ngClass]="sending ? 'bi-arrow-repeat spin' : 'bi-send'"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ Recursive tree node template (identico a Trasparenza PA) ══ -->
+<ng-template #treeNodeTpl let-node let-depth="depth">
+  <div class="tree-node" [style.padding-left.px]="depth * 16">
+    <div class="tree-node-row"
+         [class.selected]="isSelected(node)"
+         (click)="selectTreeNode(node)">
+      <!-- Expand/collapse toggle -->
+      <span *ngIf="hasChildren(node)" class="tree-toggle" (click)="toggleNode(node, $event)">
+        <i class="bi" [ngClass]="isExpanded(node) ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+      </span>
+      <span *ngIf="!hasChildren(node)" class="tree-toggle-placeholder"></span>
+
+      <!-- Checkbox per PDF (solo quando sessione non attiva) -->
+      <label *ngIf="isLeafFile(node) && isNodePdf(node) && !sessionCreated" class="tree-checkbox"
+             (click)="$event.stopPropagation()">
+        <input type="checkbox"
+               [checked]="isNodeFileSelected(node)"
+               [disabled]="!isNodeFileSelected(node) && selectedFiles.size >= RAG_MAX_DOCS"
+               (change)="toggleNodeFileSelect(node, $event)">
+        <span class="tree-checkmark"></span>
+      </label>
+
+      <!-- Icona (come Trasparenza PA) -->
+      <i class="bi" [ngClass]="getNodeIcon(node)"></i>
+      <!-- Label -->
+      <span class="tree-label">{{ displayTitle(node) }}</span>
+      <!-- Badge conteggio figli -->
+      <span *ngIf="node.children?.length" class="badge bg-secondary badge-sm ms-1">{{ node.children.length }}</span>
+      <!-- Azioni file (Sintesi AI, Scarica) -->
+      <span *ngIf="!isFolder(node) && node.url" class="tree-node-actions" (click)="$event.stopPropagation()">
+        <button class="btn btn-link btn-sm p-0 ms-1 text-warning" (click)="analyzeDocument(node.url)" title="Sintesi AI">
+          <i class="bi bi-stars" style="font-size:.75rem"></i>
+        </button>
+        <button class="btn btn-link btn-sm p-0 ms-1" (click)="downloadFile(node.url)" title="Scarica">
+          <i class="bi bi-download" style="font-size:.75rem"></i>
+        </button>
+      </span>
+    </div>
+    <!-- Children -->
+    <div *ngIf="hasChildren(node) && isExpanded(node)">
+      <ng-container *ngFor="let child of node.children">
+        <ng-container *ngTemplateOutlet="treeNodeTpl; context: { $implicit: child, depth: depth + 1 }"></ng-container>
+      </ng-container>
+    </div>
+  </div>
+</ng-template>
+
+<!-- ══ Modal Sintesi AI (come Trasparenza PA) ══ -->
+<div class="modal-backdrop" *ngIf="showAiModal" (click)="closeAiModal()"></div>
+<div class="tspl-modal" *ngIf="showAiModal">
+  <div class="tspl-modal-content modal-lg">
+    <div class="tspl-modal-header">
+      <h5><i class="bi bi-lightbulb-fill text-warning me-2"></i> Sintesi AI Documento</h5>
+      <button class="btn-close" (click)="closeAiModal()"></button>
+    </div>
+    <div class="tspl-modal-body" style="max-height:60vh;overflow:auto">
+      <div *ngIf="aiLoading" class="text-center py-5">
+        <div class="spinner-border text-warning" style="width:3rem;height:3rem"></div>
+        <p class="mt-3 text-muted">L'Intelligenza Artificiale sta leggendo il documento...</p>
+      </div>
+      <div *ngIf="!aiLoading && aiContent" [innerHTML]="aiContent"></div>
+      <div *ngIf="!aiLoading && aiModel" class="text-end mt-2 small text-muted">
+        Modello: {{ aiModel }}
+      </div>
+    </div>
+    <div class="tspl-modal-footer">
+      <button class="btn btn-secondary" (click)="closeAiModal()">Chiudi</button>
+    </div>
+  </div>
+</div>

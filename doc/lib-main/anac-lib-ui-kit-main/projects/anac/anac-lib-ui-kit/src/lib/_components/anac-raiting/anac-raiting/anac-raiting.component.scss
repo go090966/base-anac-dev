@@ -1,0 +1,10 @@
+@import "../../../shared-styles/anac-styles.scss";
+.rating:not(:checked) > label:hover svg,
+.rating:not(:checked) > label:hover ~ label svg,
+.rating > input:checked + label:hover + svg,
+.rating > input:checked ~ label svg,
+.rating > input:checked ~ label:hover + svg,
+.rating > input:checked ~ label:hover ~ label + svg,
+.rating > label:hover ~ input:checked ~ label + svg {
+    fill: $my-primary;
+}

@@ -1,0 +1,92 @@
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    container_name: document-manager-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - xpack.security.transport.ssl.enabled=false
+      - ingest.geoip.downloader.enabled=false
+      - http.compression=false
+      - http.cors.enabled=true
+      - http.cors.allow-origin="*"
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "29200:9200"
+    networks:
+      - document-manager-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  document-manager-db:
+    image: postgres:15-alpine
+    container_name: document-manager-db
+    environment:
+      - POSTGRES_DB=documentdb
+      - POSTGRES_USER=sa
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5433:5432"
+    networks:
+      - document-manager-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sa -d documentdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  document-manager-ms:
+    build:
+      context: ./document-manager-ms
+      dockerfile: Dockerfile
+    container_name: document-manager-ms
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SERVER_PORT=8081
+      - ELASTICSEARCH_URIS=http://pt-transparency-elasticsearch-1:9200
+      - POSTGRES_HOST=document-manager-db
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=documentdb
+      - POSTGRES_USER=sa
+      - POSTGRES_PASSWORD=password
+      - TRANSPARENCY_SERVICE_URL=http://pt-scraper-bfs:8080
+      - SPRING_MVC_ASYNC_REQUEST_TIMEOUT=300000
+    networks:
+      - document-manager-network
+      - pt-transparency_backend
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      document-manager-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  document-manager-mf:
+    build:
+      context: ./document-manager-mf
+      dockerfile: Dockerfile
+    container_name: document-manager-mf
+    ports:
+      - "4216:8080"
+    depends_on:
+      - document-manager-ms
+    networks:
+      - document-manager-network
+
+networks:
+  document-manager-network:
+    driver: bridge
+  pt-transparency_backend:
+    external: true

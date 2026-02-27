@@ -1,0 +1,77 @@
+<div class="anac-titlePage">Accordion</div>
+<p [innerHTML]="'ui-module.AccordionDescrizione' | translate"></p>
+<ui-code-selection [id]="'ui-code-accordion'" [currentMode]="currentMode" (selectMode)="currentMode = $event">
+</ui-code-selection>
+
+<div class="row d-flex justify-content-center txtColor">
+    <div class="col-12 px-2" [hidden]="isHidden()">
+        <lib-accordion-wrapper [id]="'accordion-esempio'">
+            <div class="accordion-item">
+                <h2 class="accordion-header " id="heading1c">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapse1c" aria-expanded="true" aria-controls="collapse1c" [innerHTML]="'ui-module.AccordionItemTitle1' | translate">
+                    </button>
+                </h2>
+                <div id="collapse1c" class="accordion-collapse collapse show" role="region" aria-labelledby="heading1c">
+                    <div class="accordion-body">
+                        Vestibulum hendrerit ultrices nibh, sed pharetra lacus ultrices eget. Morbi et ipsum et sapien
+                        dapibus facilisis. Integer eget semper nibh. Proin enim nulla, egestas ac rutrum eget,
+                        ullamcorper nec turpis.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header " id="heading2c">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapse2c" aria-expanded="false" aria-controls="collapse2c" [innerHTML]="'ui-module.AccordionItemTitle2' | translate">
+                    </button>
+                </h2>
+                <div id="collapse2c" class="accordion-collapse collapse" role="region" aria-labelledby="heading2c">
+                    <div class="accordion-body">
+                        Vestibulum hendrerit ultrices nibh, sed pharetra lacus ultrices eget. Morbi et ipsum et sapien
+                        dapibus facilisis. Integer eget semper nibh. Proin enim nulla, egestas ac rutrum eget,
+                        ullamcorper nec turpis.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header " id="heading3c">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapse3c" aria-expanded="false" aria-controls="collapse3c" [innerHTML]="'ui-module.AccordionItemTitle3' | translate">
+                    </button>
+                </h2>
+                <div id="collapse3c" class="accordion-collapse collapse" role="region" aria-labelledby="heading3c">
+                    <div class="accordion-body">
+                        Vestibulum hendrerit ultrices nibh, sed pharetra lacus ultrices eget. Morbi et ipsum et sapien
+                        dapibus facilisis. Integer eget semper nibh. Proin enim nulla, egestas ac rutrum eget,
+                        ullamcorper nec turpis.
+                    </div>
+                </div>
+            </div>
+        </lib-accordion-wrapper>
+    </div>
+</div>
+
+<div *ngIf="currentMode === 'ts'">
+    <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_ts"
+        (click)="copyToClipboard(codeTS)">
+  
+        <img class="copy-script-img" alt="copia script typescript" aria-label="copia script typescript"
+          [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+  
+    <pre><code [highlight]="codeTS" [languages]="['typescript']"  [lineNumbers]="true"></code></pre>
+  
+  </div>
+  
+  <div *ngIf="currentMode === 'html'">
+  
+    <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_html"
+        (click)="copyToClipboard(codeHTML)">
+  
+        <img class="copy-script-img" alt="copia script html" aria-label="copia script html"
+          [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+    <pre><code [highlight]="codeHTML" [languages]="[currentMode]"  [lineNumbers]="true"></code></pre>
+  
+  </div>
+  
+  <anac-code-pag [codePage]="codePage" role="contentinfo"></anac-code-pag>

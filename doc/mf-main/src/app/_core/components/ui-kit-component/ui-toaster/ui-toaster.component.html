@@ -1,0 +1,52 @@
+<div class="anac-titlePage">TOASTER</div>
+<p [innerHTML]="'ui-module.ToasterTitle'|translate"></p>
+<ui-code-selection [id]="'ui-code-toaster'" [currentMode]="currentMode" (selectMode)="currentMode = $event">
+</ui-code-selection>
+
+<div class="d-flex justify-content-center" *ngIf="currentMode === 'descrizione'">
+    <div class="displayToaster d-flex justify-content-center">
+        <div class="mt-2 ms-2 me-2" (click)="okToast()">
+            <lib-anac-button [size]="buttonSize.md" [color]="themeColor.success">
+                TOAST OK
+            </lib-anac-button>
+        </div>
+    </div>
+
+    <div class="displayToaster d-flex justify-content-center">
+        <div class="mt-2 ms-2 me-2" (click)="warningToast()">
+            <lib-anac-button [size]="buttonSize.md" [color]="themeColor.warning">
+                TOAST WARNING
+            </lib-anac-button>
+        </div>
+    </div>
+
+    <div class="displayToaster d-flex justify-content-center">
+        <div class="mt-2 ms-2 me-2" (click)="alertToast()">
+            <lib-anac-button [size]="buttonSize.md" [color]="themeColor.danger">
+                TOAST ERROR
+            </lib-anac-button>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="currentMode === 'ts'">
+    <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_ts"
+        (click)="copyToClipboard(codeTS)">
+  
+        <img class="copy-script-img" alt="copia script typescript" aria-label="copia script typescript"
+          [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+    <pre><code [highlight]="codeTS" [languages]="['typescript']"  [lineNumbers]="true"></code></pre>
+</div>
+<div *ngIf="currentMode === 'html'">
+    <div class="copy-script-btn"><button type="button" class="btn btn-sm " id="copia_html"
+        (click)="copyToClipboard(codeHTML)">
+  
+        <img class="copy-script-img" alt="copia script html" aria-label="copia script html"
+          [src]="'img/copy-svg.svg'| assetUrl"></button></div>
+    <pre><code [highlight]="codeHTML" [languages]="[currentMode]"  [lineNumbers]="true"></code></pre>
+</div>
+<!-- 
+IMPORTARE QUESTO COMPONENT NELLA ROOT DEL PROGETTO UNA SOLA VOLTA
+ -->
+<!-- <anac-lib-toasts></anac-lib-toasts>  --> 
+<anac-code-pag [codePage]="codePage"  role="contentinfo"></anac-code-pag>

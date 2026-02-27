@@ -1,0 +1,18 @@
+﻿{
+    "intestazione": {
+        "amministrazione": {
+            "codiceFiscale": "12345678901",
+            "ambitoSoggettivo": "No"
+        },
+        "dataPubblicazione": "22/10/2024",
+        "dataUltimaModifica": "22/10/2024",
+        "annoDiRiferimento": 2024
+    },
+    "schemaOrdiniCollegiProf": {
+        "organigramma": "http://mysite.com/organigramma",
+        "contatti": {
+            "recapitoTelefonico": "06 123456",
+            "postaElettronicaCertificata": "email@pec.it"
+        }
+    }
+}

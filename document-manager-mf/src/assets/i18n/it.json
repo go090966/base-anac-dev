@@ -1,0 +1,36 @@
+{
+  "ui-kit": {
+    "cancel": "Annulla",
+    "ok": "OK",
+    "elementi": "Elementi",
+    "azioni": "Azioni",
+    "conferma": "Conferma",
+    "salva": "Salva",
+    "chiudi": "Chiudi",
+    "cerca": "Cerca",
+    "caricamento": "Caricamento...",
+    "nessun-risultato": "Nessun risultato trovato",
+    "errore": "Si è verificato un errore",
+    "elimina": "Elimina",
+    "modifica": "Modifica",
+    "visualizza": "Visualizza",
+    "indietro": "Indietro",
+    "avanti": "Avanti",
+    "pagina": "Pagina",
+    "di": "di",
+    "righe-per-pagina": "Righe per pagina",
+    "totale": "Totale",
+    "filtri": "Filtri",
+    "applica": "Applica",
+    "reset": "Reset",
+    "si": "Sì",
+    "no": "No"
+  },
+  "app": {
+    "title": "Document Manager - ANAC",
+    "documenti": "Documenti",
+    "documenti-esterni": "Documenti Esterni",
+    "ricerca": "Ricerca Affidamenti",
+    "area-riservata": "Area riservata"
+  }
+}

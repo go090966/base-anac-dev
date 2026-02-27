@@ -1,0 +1,104 @@
+@use '@angular/material' as mat;
+
+// Custom theme
+$primary: mat.define-palette(mat.$indigo-palette, 700);
+$accent: mat.define-palette(mat.$amber-palette, A200, A100, A400);
+$warn: mat.define-palette(mat.$red-palette);
+
+$theme: mat.define-light-theme((
+  color: (primary: $primary, accent: $accent, warn: $warn),
+  typography: mat.define-typography-config(),
+  density: 0,
+));
+
+@include mat.all-component-themes($theme);
+
+// ── Global Styles ──────────────────────────────────────────────────
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+  background-color: #fafafa;
+}
+
+.page-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  
+  h1, h2 {
+    margin: 0;
+    color: #333;
+  }
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.stat-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+// ── Utilities ──────────────────────────────────────────────────────
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-16 { margin-bottom: 16px; }
+.gap-8 { gap: 8px; }
+.gap-16 { gap: 16px; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.flex-1 { flex: 1; }
+
+// ── Table styles ───────────────────────────────────────────────────
+.mat-mdc-table {
+  width: 100%;
+}
+
+// ── Status badges ──────────────────────────────────────────────────
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  
+  &.created { background: #e3f2fd; color: #1565c0; }
+  &.discovering { background: #fff3e0; color: #ef6c00; }
+  &.discovered { background: #e8f5e9; color: #2e7d32; }
+  &.enriching { background: #fff3e0; color: #ef6c00; }
+  &.enriched { background: #e8f5e9; color: #2e7d32; }
+  &.classifying { background: #f3e5f5; color: #7b1fa2; }
+  &.ready { background: #e8f5e9; color: #2e7d32; }
+  &.error { background: #ffebee; color: #c62828; }
+}
+
+// ── Scrollbar ──────────────────────────────────────────────────────
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 4px;
+}

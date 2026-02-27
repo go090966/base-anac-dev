@@ -1,0 +1,86 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Created with Liquid Studio 2020 (https://www.liquid-technologies.com) -->
+<xs:schema xmlns:dlgs33_1_0_0="dlgs33-templates-v1.0.0" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="dlgs33_1_0_0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <xs:import schemaLocation="dlgs33-commons-v1.0.0.xsd" />
+    <xs:element name="art19">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="metadata" type="MetadataTypeDef" />
+                <xs:choice>
+                    <xs:element name="schemaPubblicheAmministrazioni" xmlns:q1="dlgs33_1_0_0" type="q1:SchemaPubblicheAmministrazioniArt19TypeDef" />
+                    <xs:element name="schemaSocietaEdEnti" xmlns:q1="dlgs33_1_0_0" type="q1:SchemaSocietaEntiArt19TypeDef" />
+                </xs:choice>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:complexType name="SchemaPubblicheAmministrazioniArt19TypeDef">
+        <xs:sequence>
+            <xs:element name="proceduraConcorsuale" maxOccurs="unbounded" xmlns:q1="dlgs33_1_0_0" type="q1:ProceduraConcorsualeTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+    <xs:complexType name="SchemaSocietaEntiArt19TypeDef">
+        <xs:sequence>
+            <xs:element name="proceduraSelettiva" maxOccurs="unbounded" xmlns:q1="dlgs33_1_0_0" type="q1:ProceduraSelettivaTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+    <xs:complexType name="ProceduraSelettivaTypeDef">
+        <xs:sequence>
+            <xs:element name="anno" type="AnnoRifTypeDef" />
+            <xs:element name="stato" xmlns:q1="dlgs33_1_0_0" type="q1:StatoProceduraTypeDef" />
+            <xs:element name="denominazione" type="DenominazioneTypeDef" />
+            <xs:choice>
+                <xs:element name="tipologia" xmlns:q1="dlgs33_1_0_0" type="q1:TipoProceduraSelettivaTypeDef" />
+                <xs:element name="altraTipologia" type="DenominazioneTypeDef" />
+            </xs:choice>
+            <xs:element name="avvisiDiSelezione" type="URLTypeDef" />
+            <xs:element name="criteriModalita" type="URLTypeDef" />
+            <xs:element name="graduatorieFinali" type="URLTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+    <xs:complexType name="ProceduraConcorsualeTypeDef">
+        <xs:sequence>
+            <xs:element name="anno" type="AnnoRifTypeDef" />
+            <xs:element name="stato" xmlns:q1="dlgs33_1_0_0" type="q1:StatoProceduraTypeDef" />
+            <xs:element name="denominazione" type="DenominazioneTypeDef" />
+            <xs:choice>
+                <xs:element name="tipologia" xmlns:q1="dlgs33_1_0_0" type="q1:TipoProceduraConcorsualeTypeDef" />
+                <xs:element name="altraTipologia" type="DenominazioneTypeDef" />
+            </xs:choice>
+            <xs:element name="bando" type="URLTypeDef" />
+            <xs:element name="criteriDiValutazione" type="URLTypeDef" />
+            <xs:element name="traccia" maxOccurs="unbounded" xmlns:q1="dlgs33_1_0_0" type="q1:TracciaTypeDef" />
+            <xs:element name="graduatorieFinali" type="URLTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+
+
+    <xs:complexType name="TracciaTypeDef">
+        <xs:sequence>
+            <xs:element name="denominazione" type="DenominazioneTypeDef" />
+            <xs:element name="url" type="URLTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+    <xs:simpleType name="StatoProceduraTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="In corso" />
+            <xs:enumeration value="Conclusa" />
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="TipoProceduraConcorsualeTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Concorso per l'assunzione di personale a tempo indeterminato" />
+            <xs:enumeration value="Selezione per l'assunzione di personale a tempo determinato o ricerca di collaboratori esterni" />
+            <xs:enumeration value="Mobilita' volontaria per dipendenti di altre Pubbliche Amministrazioni" />
+            <xs:enumeration value="Progressione verticale per il passaggio tra le Aree e riservate esclusivamente ai dipendenti cfr. delibera ANAC n. 775/2021" />
+            <xs:enumeration value="Procedura di stabilizzazione" />
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="TipoProceduraSelettivaTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Procedura per l'assunzione di personale a tempo indeterminato" />
+            <xs:enumeration value="Selezione per l'assunzione di personale a tempo determinato o ricerca di collaboratori esterni" />
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>

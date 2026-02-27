@@ -1,0 +1,155 @@
+@import "../../../shared-styles/anac-styles.scss";
+
+.card .card-body {
+    min-height: 340px;
+}
+
+.card-text {
+    color: $my-text !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    min-height: 90px;
+    height: 90px;
+    overflow:auto;
+    p {
+        margin: 0!important;
+    }
+}
+
+.card-title {
+    color: $my-title !important;
+    font-size: 21.6px !important;
+    font-weight: 700 !important;
+}
+.card-title-h{
+    min-height: 75px!important;
+}
+.text {
+    color: $my-primary-btn;
+    font-weight: 600 !important;
+}
+.noline {
+    text-decoration: none !important;
+}
+a:not([href]),
+a:not([href]):hover {
+    color: $my-primary-btn !important;
+}
+.bg-anac-card-secondary {
+    background: rgb(243, 248, 255);
+}
+.card .it-card-footer {
+    margin-top: 10px;
+    display: block !important;
+}
+
+.inline-tag {
+    display: flex;
+    font-size: 0.7777777777777778em;
+    color: $my-title;
+    align-items: center;
+}
+.inline-tag-text {
+    display: inline-block;
+    font-size: 0.7777777777777778em;
+    color: $my-title;
+    align-items: center;
+}
+.rounded {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50% !important;
+    background: #e9f0ff;
+    width: 25px;
+    height: 25px;
+    margin-right: 9.33333px;
+    flex-shrink: 0;
+}
+.blueIcon {
+    fill: $my-title !important;
+    width: 16px;
+    height: 16px;
+}
+.read-more, .quick-guide {
+    text-decoration: underline;
+    font-size: 14px;
+    text-transform: none;
+    width: max-content;
+}
+
+.title-lock {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    svg {
+        fill: $my-primary;
+    }
+}
+
+.tag-text {
+    font-size: 14px;
+}
+
+.target-text {
+    font-size: 10px;
+}
+
+.inline-target {
+    display: flex;
+    color: $my-primary;
+    border: 1px solid $my-primary;
+    border-radius: 15px;
+    padding: 0px 7px;
+    margin-right: 1px;
+    font-weight: 600;
+    align-items: center;
+}
+
+@media screen and (min-width: 991px) {
+    .card-min-wh {
+        min-height: 340px;
+    }
+}
+
+@media screen and (min-width: 399px) {
+    .btn {
+        min-width: fit-content;
+        margin-left: 20px;
+        border-radius: 25px;
+    }
+}
+
+@media screen and (max-width: 400px) {
+    .btn {
+        min-width: auto;
+        margin-left: 5px;
+        border-radius: 25px;
+    }
+}
+
+.card a.read-more {
+    position: inherit;
+    bottom: 0;
+}
+
+
+.chip {
+    height: 20px;
+    min-width: 60px;
+}
+
+.tagsFooter{
+    width:  100%;
+    white-space: break-spaces;
+}
+
+.white{
+    color: $white;
+}
+
+.button-option:focus {
+    border-color: #f90 !important;
+    box-shadow: 0 0 0 2px #f90 !important;
+    outline: none !important;
+}

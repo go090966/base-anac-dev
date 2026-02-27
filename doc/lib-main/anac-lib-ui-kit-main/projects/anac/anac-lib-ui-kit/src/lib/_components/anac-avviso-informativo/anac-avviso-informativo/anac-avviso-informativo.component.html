@@ -1,0 +1,25 @@
+<div *ngIf="abilitaAvviso()" [id]="id" class="anac-avviso-informativo">
+  <lib-anac-alert-wrapper
+    *ngIf="!close"
+    (handleClose)="handleClose($event)"
+    [type]="'info'"
+    [closable]="true"
+    [title]="titoloAlert"
+  >
+    <div role="region" aria-label="Contenuto alert">
+      <p class="data" role="region" aria-label="Data">{{ dataI }}</p>
+      <div role="region" aria-label="Titolo"><h3 class="titolo">{{ avvisoInformativo?.titolo }}</h3></div>
+      <div [innerHTML]="avvisoInformativo?.testo" role="region" attr.aria-label="{{avvisoInformativo?.testo}}"></div>
+    </div>
+  </lib-anac-alert-wrapper>
+  <div *ngIf="close" class="row w-100">
+    <button (click)="handleOpen()" class=" btn btnInfo clickable">
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 32px">
+        <path
+          fill="#2770b7"
+          d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 19a9 9 0 1 1 9-9 9 9 0 0 1-9 9zm-.7-15h1.5v2h-1.5zm0 3h1.5v9h-1.5z"
+        ></path>
+      </svg>
+    </button>
+  </div>
+</div>

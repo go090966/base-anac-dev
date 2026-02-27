@@ -1,0 +1,103 @@
+<div class="tspl-page" role="main">
+  <div class="tspl-hero">
+    <h1>ANAC - UI-KIT</h1>
+    <p [innerHTML]="'introduzione' | translate"></p>
+  </div>
+
+  <section class="tspl-card" aria-label="Dettaglio configurazione">
+    <div class="tspl-section">
+      <h2 [innerHTML]="'dipendenze' | translate"></h2>
+      <ul class="tspl-list">
+        <li>angular/cli: ^12.2.17</li>
+        <li>typescript: ~4.3.5</li>
+        <li>single-spa: ^5.9.3</li>
+        <li>single-spa-angular: ^5.0.2</li>
+        <li>systemjs-webpack-interop: ^2.3.7</li>
+        <li>
+          anacnpm/anac-lib-ui-kit
+          <p class="tspl-muted" [innerHTML]="'dipendenze libreria' | translate"></p>
+          <ul class="tspl-list">
+            <li>ng-bootstrap/ng-bootstrap: ^5.1.4</li>
+            <li>ng-select/ng-select: ^6.1.0</li>
+            <li>bootstrap-italia: 2.0.0</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <hr class="tspl-divider" />
+
+    <div class="tspl-section">
+      <h2 [innerHTML]="'installazione stili anac' | translate"></h2>
+      <p class="tspl-muted" [innerHTML]="'in angular.json' | translate"></p>
+      <div class="tspl-code">
+        "architect.build.options":<br />
+        "stylePreprocessorOptions": {{ "{" }}<br />
+        &nbsp; "includePaths": [<br />
+        &nbsp; &nbsp;
+        "node_modules/anacnpm/anac-lib-ui-kit/src/lib/shared-styles"<br />
+        &nbsp; ]{{ "}" }}<br />
+      </div>
+      <p class="tspl-muted" [innerHTML]="'importare in' | translate"></p>
+      <strong [innerHTML]="'importare angular/localize' | translate"></strong>
+    </div>
+
+    <hr class="tspl-divider" />
+
+    <div class="tspl-section">
+      <h2>Setting public_path e deploy_url:</h2>
+      <p class="tspl-muted" [innerHTML]="'public_path' | translate"></p>
+      <div class="tspl-code">
+        <div [innerHTML]="appModuleHref"></div>
+      </div>
+      <p class="tspl-muted" [innerHTML]="'mentre nell AppRouting' | translate"></p>
+      <div class="tspl-code">
+        <div [innerHTML]="stringCodiceRoute"></div>
+      </div>
+      <p class="tspl-muted" [innerHTML]="'deploy_url' | translate"></p>
+      <div class="tspl-code">"deployUrl": "/"</div>
+      <p class="tspl-muted" [innerHTML]="'nome_progetto' | translate"></p>
+      <div class="tspl-code">return setPublicPath('anacnpm/template-app');</div>
+    </div>
+
+    <hr class="tspl-divider" />
+
+    <div class="tspl-section">
+      <h2 [innerHTML]="'accesso alle risorse' | translate"></h2>
+      <p class="tspl-muted" [innerHTML]="'per accedere' | translate"></p>
+      <div class="tspl-code">{{ imagePipe }}</div>
+    </div>
+
+    <hr class="tspl-divider" />
+
+    <div class="tspl-section">
+      <h2 [innerHTML]="'accesso ai file di config' | translate"></h2>
+      <p class="tspl-muted" [innerHTML]="'per accedere alle risorse' | translate"></p>
+      <div class="tspl-code">{{ configImport }}</div>
+      <p class="tspl-muted" [innerHTML]="'importare il modulo' | translate"></p>
+      <div class="tspl-code">
+        <div [innerHTML]="funcionService"></div>
+      </div>
+    </div>
+
+    <hr class="tspl-divider" />
+
+    <div class="tspl-section">
+      <h2 [innerHTML]="'serve' | translate"></h2>
+      <p class="tspl-muted" [innerHTML]="'serve e build procedura' | translate"></p>
+    </div>
+
+    <hr class="tspl-divider" />
+
+    <div class="tspl-section tspl-cta">
+      <div>
+        <h2>ANAC UI-KIT</h2>
+        <p class="tspl-muted" [innerHTML]="'ui-kit-app' | translate"></p>
+      </div>
+      <button class="tspl-btn tspl-btn--primary" type="button" [routerLink]="['/' + pathHome + '/ui-kit']">
+        {{ "go_to_btn" | translate }}
+      </button>
+    </div>
+  </section>
+</div>
+<anac-code-pag role="contentinfo" [codePage]="codePage"></anac-code-pag>

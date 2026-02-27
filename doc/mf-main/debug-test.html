@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug UI-Kit App</title>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .error { color: red; }
+        .success { color: green; }
+        .warning { color: orange; }
+    </style>
+</head>
+<body>
+    <h1>UI-Kit App - Debug Test</h1>
+    
+    <div class="debug-section">
+        <h2>SystemJS Status</h2>
+        <div id="systemjs-status">Checking...</div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>Angular Status</h2>
+        <div id="angular-status">Checking...</div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>Single-Spa Status</h2>
+        <div id="single-spa-status">Checking...</div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>Console Errors</h2>
+        <div id="console-errors">No errors captured</div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>Test Results</h2>
+        <div id="test-results">Running tests...</div>
+    </div>
+
+    <!-- UI-Kit App Root -->
+    <ui-kit-app-root></ui-kit-app-root>
+
+    <!-- SystemJS -->
+    <script src="https://cdn.jsdelivr.net/npm/systemjs@6.14.3/dist/system.min.js"></script>
+    
+    <!-- Debug Script -->
+    <script>
+        // Capture console errors
+        const errors = [];
+        const originalError = console.error;
+        console.error = function() {
+            errors.push(Array.from(arguments).join(' '));
+            document.getElementById('console-errors').innerHTML = errors.join('<br>');
+            originalError.apply(console, arguments);
+        };
+
+        // Test function
+        function runTests() {
+            const results = [];
+            
+            // Test 1: SystemJS
+            if (typeof System !== 'undefined') {
+                document.getElementById('systemjs-status').innerHTML = '<span class="success">✓ SystemJS loaded successfully</span>';
+                results.push('SystemJS: OK');
+            } else {
+                document.getElementById('systemjs-status').innerHTML = '<span class="error">✗ SystemJS not found</span>';
+                results.push('SystemJS: FAILED');
+            }
+            
+            // Test 2: Check for Angular
+            setTimeout(() => {
+                if (window.ng && window.ng.probe) {
+                    document.getElementById('angular-status').innerHTML = '<span class="success">✓ Angular detected</span>';
+                    results.push('Angular: OK');
+                } else {
+                    document.getElementById('angular-status').innerHTML = '<span class="warning">⚠ Angular not detected (may be loading)</span>';
+                    results.push('Angular: NOT DETECTED');
+                }
+            }, 3000);
+            
+            // Test 3: Single-Spa
+            if (window.singleSpa) {
+                document.getElementById('single-spa-status').innerHTML = '<span class="success">✓ Single-Spa detected</span>';
+                results.push('Single-Spa: OK');
+            } else {
+                document.getElementById('single-spa-status').innerHTML = '<span class="warning">⚠ Single-Spa not detected</span>';
+                results.push('Single-Spa: NOT DETECTED');
+            }
+            
+            // Test 4: Check DOM
+            const appRoot = document.querySelector('ui-kit-app-root');
+            if (appRoot) {
+                results.push('DOM Element: FOUND');
+                
+                // Check if Angular has rendered anything inside
+                setTimeout(() => {
+                    if (appRoot.innerHTML.trim()) {
+                        document.getElementById('test-results').innerHTML = '<span class="success">✓ Angular has rendered content inside ui-kit-app-root</span><br><pre>' + appRoot.innerHTML.substring(0, 200) + '...</pre>';
+                        results.push('Angular Render: SUCCESS');
+                    } else {
+                        document.getElementById('test-results').innerHTML = '<span class="error">✗ ui-kit-app-root is empty - Angular may not be bootstrapping</span>';
+                        results.push('Angular Render: FAILED - Element empty');
+                    }
+                }, 5000);
+                
+            } else {
+                results.push('DOM Element: NOT FOUND');
+                document.getElementById('test-results').innerHTML = '<span class="error">✗ ui-kit-app-root element not found in DOM</span>';
+            }
+            
+            console.log('Debug Test Results:', results);
+        }
+        
+        // Load the main Angular bundle
+        const script = document.createElement('script');
+        script.src = 'http://localhost:4215/main.js';
+        script.onload = function() {
+            console.log('Main.js loaded');
+            runTests();
+        };
+        script.onerror = function() {
+            console.error('Failed to load main.js');
+            document.getElementById('test-results').innerHTML = '<span class="error">✗ Failed to load main.js</span>';
+        };
+        document.head.appendChild(script);
+    </script>
+</body>
+</html>

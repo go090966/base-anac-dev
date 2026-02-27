@@ -1,0 +1,10 @@
+<div class="row w-100">
+  <div class="col-lg-2 col-xxl-2 col-12 p-0 ps-2 d-lg-block" role="navigation" aria-label="sidebar">
+    <lib-anac-sidebar [id]="'sidebar_menu'" class="sticky-sidebar" [titolo]="'MenuContestuale' | translate" [option]="option">
+    </lib-anac-sidebar>
+  </div>
+  <div class="col-lg-10 col-12 contenuto-principale" role="navigation" aria-label="contenuto">
+    <router-outlet></router-outlet>
+  </div>
+  <hr />
+</div>

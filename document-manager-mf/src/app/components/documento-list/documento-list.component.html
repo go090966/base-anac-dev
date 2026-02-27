@@ -1,0 +1,138 @@
+<!-- Pagina Documenti Interni – Layout TSPL -->
+
+<!-- Page header -->
+<div class="d-flex align-items-start justify-content-between mb-4">
+  <div>
+    <h1 class="tspl-page-title">Gestione Documenti</h1>
+    <p class="tspl-page-subtitle">Elenco dei documenti gestiti dal sistema</p>
+  </div>
+  <button class="btn btn-primary" (click)="nuovoDocumento()">
+    <i class="fas fa-plus mr-1"></i> Nuovo Documento
+  </button>
+</div>
+
+<!-- Link rapido a Documenti Esterni -->
+<div class="tspl-alert tspl-alert-info">
+  <div class="d-flex align-items-center justify-content-between">
+    <span>
+      <i class="fas fa-database mr-1"></i>
+      <strong>Documenti Elasticsearch</strong> — Naviga e ricerca documenti dagli indici Elasticsearch.
+    </span>
+    <a routerLink="/external-documents" class="btn btn-sm btn-primary">
+      <i class="fas fa-arrow-right mr-1"></i> Vai alla ricerca
+    </a>
+  </div>
+</div>
+
+<!-- Error Alert -->
+<div *ngIf="error" class="tspl-alert tspl-alert-danger">
+  <div class="d-flex align-items-start justify-content-between">
+    <span><i class="fas fa-exclamation-triangle mr-2"></i>{{ error }}</span>
+    <button class="btn btn-sm" style="color: inherit; background: none; border: none; padding: 0;"
+            (click)="error = null"><i class="fas fa-times"></i></button>
+  </div>
+</div>
+
+<!-- Spinner -->
+<div *ngIf="loading" class="tspl-spinner">
+  <div class="spinner-border"></div>
+  <p>Caricamento documenti...</p>
+</div>
+
+<!-- Filtri -->
+<div *ngIf="!loading" class="tspl-search-box">
+  <div class="row align-items-end">
+    <div class="col-md-4 mb-2 mb-md-0">
+      <label for="searchDoc">Cerca</label>
+      <input id="searchDoc" type="text" class="form-control" [(ngModel)]="searchTerm"
+             (keyup.enter)="onSearch()" placeholder="Cerca per titolo, descrizione, autore...">
+    </div>
+    <div class="col-md-3 mb-2 mb-md-0">
+      <label for="filtroCategoria">Categoria</label>
+      <select id="filtroCategoria" class="form-control" [(ngModel)]="filtroCategoria" (change)="applyFilters()">
+        <option value="">Tutte</option>
+        <option *ngFor="let cat of categorie" [value]="cat.value">{{ cat.label }}</option>
+      </select>
+    </div>
+    <div class="col-md-3 mb-2 mb-md-0">
+      <label for="filtroStato">Stato</label>
+      <select id="filtroStato" class="form-control" [(ngModel)]="filtroStato" (change)="applyFilters()">
+        <option value="">Tutti</option>
+        <option *ngFor="let stato of stati" [value]="stato.value">{{ stato.label }}</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-outline-primary btn-block" (click)="clearFilters()">
+        <i class="fas fa-redo mr-1"></i> Reset
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Tabella documenti -->
+<div *ngIf="!loading" class="tspl-card">
+  <div class="card-header">
+    <div class="d-flex align-items-center justify-content-between">
+      <span><i class="fas fa-folder-open mr-1"></i> Documenti</span>
+      <span class="tspl-badge tspl-badge-primary">{{ documentiFiltrati.length }} di {{ documenti.length }}</span>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="tspl-table">
+        <thead>
+          <tr>
+            <th>Titolo</th>
+            <th>Categoria</th>
+            <th>Autore</th>
+            <th>Stato</th>
+            <th>Versione</th>
+            <th>Data Modifica</th>
+            <th class="text-center">Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doc of documentiFiltrati">
+            <td>
+              <strong>{{ doc.titolo }}</strong>
+              <br><small style="color: var(--tspl-muted);">{{ doc.nomeFile }}</small>
+            </td>
+            <td>
+              <span class="tspl-badge tspl-badge-info">{{ getCategoriaLabel(doc.categoria || '') }}</span>
+            </td>
+            <td>{{ doc.autore || 'N/A' }}</td>
+            <td>
+              <span class="tspl-badge" [ngClass]="getStatoBadgeClass(doc.stato)">
+                {{ doc.stato }}
+              </span>
+            </td>
+            <td>v{{ doc.versione }}</td>
+            <td>{{ doc.dataModifica | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="text-center">
+              <div class="d-flex gap-1 justify-content-center">
+                <button class="btn btn-sm btn-outline-primary" (click)="visualizzaDocumento(doc.id!)" title="Visualizza">
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-primary ml-1" (click)="modificaDocumento(doc.id!)" title="Modifica">
+                  <i class="fas fa-pen"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-primary ml-1" style="color: var(--tspl-danger); border-color: var(--tspl-danger);"
+                        (click)="eliminaDocumento(doc.id!)" title="Elimina">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="documentiFiltrati.length === 0">
+            <td colspan="7">
+              <div class="tspl-empty">
+                <i class="fas fa-inbox"></i>
+                <p>Nessun documento trovato</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

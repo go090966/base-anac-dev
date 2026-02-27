@@ -1,0 +1,18 @@
+{
+  "baseUrl": "http://localhost:4215",
+  "pages": [
+    "/dev?__noauth=1",
+    "/dev/ui-kit?__noauth=1",
+    "/dev/ui-kit/ui-home?__noauth=1",
+    "/dev/ui-kit/ui-button?__noauth=1",
+    "/dev/ui-kit/ui-form?__noauth=1",
+    "/dev/ui-kit/ui-table?__noauth=1"
+  ],
+  "viewports": [
+    { "name": "mobile-320", "width": 320, "height": 900, "waitMs": 1200 },
+    { "name": "mobile-375", "width": 375, "height": 900, "waitMs": 1200 },
+    { "name": "tablet-768", "width": 768, "height": 900, "waitMs": 1200 },
+    { "name": "desktop-1024", "width": 1024, "height": 900, "waitMs": 1200 },
+    { "name": "desktop-1440", "width": 1440, "height": 900, "waitMs": 1200 }
+  ]
+}

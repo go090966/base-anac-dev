@@ -1,0 +1,31 @@
+<div class="anac-titlePage">BREADCRUMB</div>
+<p [innerHTML]="'ui-module.BreadcrumbTitle' | translate"></p>
+
+<ui-code-selection
+  [id]="'ui-code-BREADCRUMB'"
+  [currentMode]="currentMode"
+  (selectMode)="currentMode = $event"
+>
+</ui-code-selection>
+
+<div
+  class="row d-flex justify-content-center"
+  *ngIf="currentMode === 'descrizione'"
+>
+  <div class="mt-2 ms-2 me-2">
+    <lib-anac-button
+      [size]="buttonSize.md"
+      [color]="themeColor.primary"
+      [routerLink]="['/' + pathHome + '/ui-kit/ui-breadcrumb']"
+    >
+      BREADCRUMB
+    </lib-anac-button>
+  </div>
+</div>
+<div *ngIf="currentMode === 'ts'">
+  <pre><code [highlight]="codeTS" [languages]="['typescript']"  [lineNumbers]="true"></code></pre>
+</div>
+<div *ngIf="currentMode === 'html'">
+  <pre><code [highlight]="codeHTML" [languages]="[currentMode]"  [lineNumbers]="true"></code></pre>
+</div>
+<anac-code-pag [codePage]="codePage"  role="contentinfo"></anac-code-pag>

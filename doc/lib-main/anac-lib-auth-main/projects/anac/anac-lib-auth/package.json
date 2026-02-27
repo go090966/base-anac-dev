@@ -1,0 +1,16 @@
+{
+  "name": "@anacnpm/anac-lib-auth",
+  "author": "DXC",
+  "description": "ANAC LIB - AUTH",
+  "version": "1.1.2",
+  "peerDependencies": {
+    "@angular/common": "^12.2.0",
+    "@angular/core": "^12.2.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@types/jquery": "^3.5.14"
+  }
+}

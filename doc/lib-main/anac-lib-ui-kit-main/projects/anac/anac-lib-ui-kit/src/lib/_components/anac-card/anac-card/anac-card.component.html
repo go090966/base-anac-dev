@@ -1,0 +1,124 @@
+<!--start card-->
+
+<div class="card-wrapper card-space">
+  <div class="card card-bg" [ngClass]="{
+      'bg-anac-card-white':
+        option?.background === 'primary' || !option?.background,
+      'bg-anac-card-secondary': option?.background === 'secondary'
+    }">
+    <div class="card-body">
+      <ng-template [ngTemplateOutlet]="HeaderCard"></ng-template>
+
+      <div *ngIf="title">
+        <span class="card-title">{{ title }}</span>
+      </div>
+      <div class="card-text mt-2">
+        <ng-content></ng-content>
+      </div>
+
+      <ng-template [ngTemplateOutlet]="FooterCard"></ng-template>
+    </div>
+  </div>
+</div>
+<!--end card-->
+
+<ng-template #HeaderCard>
+  <div *ngIf="option?.tag" class="tag-anac">
+    <div class="head-tags">
+      <a class="card-tag noline">{{ option?.tag | uppercase }}</a>
+    </div>
+  </div>
+  <div *ngIf="option?.iconLink && option?.date && !option?.category">
+    <div *ngIf="option?.iconName" class="categoryicon-top">
+      <div class="icon">
+        <img class="img-fluid" alt="log" [src]="option?.iconLink" />
+      </div>
+      <span class="text">{{ option?.iconName }}</span>
+      <span class="text dataR">{{ option?.date }}</span>
+    </div>
+    <div *ngIf="!option?.iconName" class="top-icon">
+      <div class="icon">
+        <img class="img-fluid" alt="log2" [src]="option?.iconLink" />
+      </div>
+      <span class="data">{{ option?.date }}</span>
+    </div>
+  </div>
+  <div *ngIf="option?.iconLink && option?.category">
+    <div *ngIf="option?.iconName" class="categoryicon-top">
+      <div class="icon">
+        <img class="img-fluid" alt="log3" [src]="option?.iconLink" />
+      </div>
+      <span class="text">{{ option?.iconName }}</span>
+    </div>
+    <div *ngIf="!option?.iconName" class="top-icon">
+      <div class="icon">
+        <img class="img-fluid" alt="log4" [src]="option?.iconLink" />
+      </div>
+    </div>
+  </div>
+  <div *ngIf="option?.category && !option?.date" class="category-top d-flex">
+    <div *ngIf="option?.category">
+      <a class="category noline">{{ option?.category }}</a>
+    </div>
+  </div>
+  <div *ngIf="option?.category && option?.date" class="category-top d-flex">
+    <div *ngIf="option?.category">
+      <a class="category noline">{{ option?.category }}</a>
+    </div>
+    <div *ngIf="option?.date">
+      <span class="data">{{ option?.date }}</span>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #FooterCard>
+  <div class="it-card-footer">
+    <div *ngIf="option?.signature">
+      <span class="card-signature my-5">{{ option?.signature }}</span>
+    </div>
+    <ng-template [ngTemplateOutlet]="FooterCardTag"></ng-template>
+    <div class="mt-5" *ngIf="option?.functionCard || option?.infoRoute"
+      (click)="action(option?.functionCard, option?.infoRoute)">
+      <a class="read-more noline clickable">
+        <!-- Sezione Multilingua -->
+        <div *ngIf="option?.readMoreLabel">
+          <span class="text">{{ option?.readMoreLabel }}</span>
+        </div>
+        <div *ngIf="!option?.readMoreLabel">
+          <span class="text">Leggi di più</span>
+        </div>
+
+        <div class="ms-1 pb-1">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="14" fill="currentColor" class="bi bi-arrow-right"
+            viewBox="0 0 16 16">
+            <path fill-rule="evenodd"
+              d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z" />
+          </svg>
+        </div>
+      </a>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #FooterCardTag>
+  <div *ngIf="option?.footerTag?.length" class="d-flex">
+    <div *ngFor="let tag of option?.footerTag; index as i" class="inline-tag">
+      <div *ngIf="tag?.image">
+        <span class="rounded">
+          <img class="img-fluid" [src]="tag?.image" alt="">
+        </span>
+      </div>
+    </div>
+    <div class="w-100">
+      <hr />
+      <div class="d-none">separetor</div>
+    </div>
+  </div>
+
+  <div *ngIf="option?.footerTag?.length" class="d-flex mt-2">
+    <div *ngFor="let tag of option?.footerTag; index as i" class="inline-tag">
+      {{ tag.tagName }}
+      <div *ngIf="i < option?.footerTag?.length - 1">&nbsp;|&nbsp;</div>
+    </div>
+  </div>
+</ng-template>

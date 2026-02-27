@@ -1,0 +1,8 @@
+@import "./colors.scss";
+
+.tooltip-inner {
+    font-family: "Titillium Web", sans-serif;
+    font-size: 14px;
+    background: $my-secondary !important;
+    color: white !important;
+}

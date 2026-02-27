@@ -1,0 +1,740 @@
+<div class="tspl-transparency">
+
+  <!-- ════════════════════════════════════════════════════
+       HEADER (matching original)
+       ════════════════════════════════════════════════════ -->
+  <header class="site-header">
+    <!-- Slim Header -->
+    <div class="slim-header d-none d-lg-block">
+      <div class="container-lg d-flex align-items-center justify-content-between" style="max-width:1248px;height:32px">
+        <div class="d-flex align-items-center small">
+          <a href="#" class="text-muted text-decoration-none me-2">Contattaci</a>
+          <span class="text-muted">|</span>
+          <a href="#" class="text-muted text-decoration-none ms-2">Chiedilo ad ANAC</a>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge" [ngClass]="getSyncBadgeClass()" title="Stato Sincronizzazione">{{ syncLabel }}</span>
+          <button class="btn btn-link btn-sm p-0 text-muted" (click)="triggerSync()" title="Aggiorna Dati">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+          <span class="text-muted small ms-2">Seguici su:</span>
+          <a href="#" class="text-muted"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="text-muted"><i class="bi bi-linkedin"></i></a>
+          <a href="#" class="text-muted"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="text-muted"><i class="bi bi-youtube"></i></a>
+          <span class="text-muted small ms-2">ITA <i class="bi bi-globe"></i></span>
+        </div>
+      </div>
+    </div>
+    <!-- Main Nav -->
+    <nav class="main-nav">
+      <div class="container-lg d-flex align-items-center justify-content-between" style="max-width:1248px">
+        <div class="d-flex align-items-center">
+          <img src="https://slelguoygbfzlpylpxfs.supabase.co/storage/v1/object/public/test-clones/73a61339-e4a8-4fd9-a1a1-b6b81198769d-anticorruzione-it/assets/images/anac-1.png"
+               alt="ANAC" class="anac-logo" loading="lazy">
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <a class="nav-link-custom" [class.disabled]="!navTrasparenzaEnabled" (click)="navTrasparenzaEnabled && goToTransparenza()">
+            <i class="bi" [ngClass]="navTrasparenzaEnabled ? 'bi-check2-square' : 'bi-lock'"></i>
+            Verifica Conformità AT
+          </a>
+          <button class="btn btn-nav-round"><i class="bi bi-info-lg"></i></button>
+          <button class="btn btn-nav-round"><i class="bi bi-search"></i></button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ════════════════════════════════════════════════════
+       HERO SEARCH
+       ════════════════════════════════════════════════════ -->
+  <section class="hero-search" *ngIf="!selectedPA">
+    <div class="hero-inner">
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb-nav">
+        <span>Piattaforma Sperimentale</span> / <span>Piattaforma della Trasparenza PA</span>
+      </nav>
+      <!-- Badge -->
+      <span class="badge bg-white text-dark border shadow-sm mb-3">
+        <i class="bi bi-building me-1"></i> Piattaforma Sperimentale
+      </span>
+      <h2 class="hero-title">Ricerca Amministrazioni Pubbliche</h2>
+      <p class="hero-subtitle">Cerca un'amministrazione per codice IPA, nome o sede per esplorare la struttura di trasparenza.</p>
+
+      <!-- Search bar -->
+      <div class="search-box">
+        <div class="input-group">
+          <input #searchInput
+                 type="search"
+                 class="form-control form-control-lg"
+                 placeholder="Es. Comune di Milano, ANAC, Ministero della Salute..."
+                 [(ngModel)]="searchQuery"
+                 (input)="onSearchInput()"
+                 (focus)="onSearchInput()"
+                 (blur)="hideResults()"
+                 autocomplete="off">
+          <button class="btn btn-search-hero" type="button">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+        <!-- Search Results Dropdown -->
+        <div class="search-dropdown" *ngIf="showResults || searching">
+          <div *ngIf="searching" class="search-item text-muted">
+            <div class="spinner-border spinner-border-sm me-2"></div> Ricerca in corso…
+          </div>
+          <div class="search-item" *ngFor="let pa of searchResults" (mousedown)="selectPA(pa)">
+            <div class="search-item-title">{{ pa.name }}</div>
+            <div class="search-item-meta">
+              <span class="badge bg-primary">{{ pa.code }}</span>
+              <span *ngIf="pa.type" class="badge bg-light text-dark border ms-1">{{ pa.type }}</span>
+              <span *ngIf="pa.region" class="text-muted ms-2 small">{{ pa.region }}</span>
+              <span *ngIf="pa.city" class="text-muted ms-1 small">
+                <i class="bi bi-geo-alt"></i> {{ pa.city }}
+                <span *ngIf="pa.province">({{ pa.province }})</span>
+              </span>
+            </div>
+          </div>
+          <div *ngIf="searchResults.length === 0 && !searching && searchQuery.length >= 2" class="search-item text-muted">
+            Nessun risultato
+          </div>
+        </div>
+      </div>
+
+      <!-- "Come funziona" toggle -->
+      <button class="btn btn-link text-muted mt-3 small" (click)="toggleHowItWorks()">
+        Come funziona la ricerca <i class="bi" [ngClass]="showHowItWorks ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+      </button>
+      <div class="how-it-works" *ngIf="showHowItWorks">
+        <div class="row g-3 mt-2">
+          <div class="col-lg-4">
+            <div class="hiw-card"><strong>1. Cerca</strong><br>Inserisci il nome della PA o l'URL del sito.</div>
+          </div>
+          <div class="col-lg-4">
+            <div class="hiw-card"><strong>2. Analizza</strong><br>Il sistema scansiona la sezione Trasparenza.</div>
+          </div>
+          <div class="col-lg-4">
+            <div class="hiw-card"><strong>3. Consulta</strong><br>Visualizza struttura, file e analisi AI.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════
+       PA WORKSPACE (after selection)
+       ════════════════════════════════════════════════════ -->
+  <div *ngIf="selectedPA" class="pa-workspace">
+    <div class="row g-2 workspace-row">
+
+      <!-- ── LEFT SIDEBAR ──────────────────────────── -->
+      <div class="col-md-4 col-lg-3 sidebar-col">
+
+        <!-- PA Info Card -->
+        <div class="pa-info-card">
+          <div class="pa-info-header">
+            <i class="bi bi-building"></i> Amministrazione
+          </div>
+          <div class="pa-info-body">
+            <h6 class="pa-info-name">{{ selectedPA.name }}</h6>
+            <p class="pa-info-line"><i class="bi bi-geo-alt"></i> {{ getPAAddress() }}</p>
+            <p class="pa-info-line"><i class="bi bi-envelope"></i> {{ selectedPA.pec || selectedPA.email || 'N/A' }}</p>
+            <p class="pa-info-line" *ngIf="getPAWebsite()">
+              <i class="bi bi-globe"></i>
+              <a [href]="getPAWebsite()" target="_blank">{{ getPAWebsite() }}</a>
+            </p>
+            <span class="badge bg-light text-dark border">{{ selectedPA.type || 'N/A' }}</span>
+          </div>
+        </div>
+
+        <!-- Tree Panel -->
+        <div class="tree-panel">
+          <div class="tree-header">
+            <span class="fw-bold"><i class="bi bi-folder2-open me-1"></i> Struttura Trasparenza</span>
+            <div class="tree-header-actions">
+              <div *ngIf="loadingTree" class="spinner-border spinner-border-sm text-primary me-1"></div>
+              <span *ngIf="treeUpdated" class="badge bg-success badge-sm me-1">Dati aggiornati</span>
+              <button class="btn btn-sm btn-link text-muted p-1" (click)="confirmCrawl()" [disabled]="crawling"
+                      title="Aggiorna struttura con crawl on demand">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+              <button class="btn btn-sm btn-link text-muted p-1" (click)="showAllFiles()" [disabled]="!allFiles.length"
+                      title="Mostra documenti (lista)">
+                <i class="bi bi-list-ul"></i>
+              </button>
+              <!-- Export dropdown -->
+              <div class="dropdown d-inline-block">
+                <button class="btn btn-sm btn-link text-muted p-1" (click)="toggleExportDropdown()"
+                        [disabled]="!allFiles.length" title="Esporta">
+                  <i class="bi bi-download"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end shadow-sm" [class.show]="showExportDropdown">
+                  <a class="dropdown-item" (click)="exportCSV()"><i class="bi bi-filetype-csv me-2"></i>Esporta CSV (Metadati)</a>
+                  <a class="dropdown-item" (click)="exportZIP()"><i class="bi bi-file-earmark-zip me-2"></i>Scarica ZIP (Primi 5 doc)</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Crawl status -->
+          <div *ngIf="crawlMessage" class="alert alert-info alert-sm m-2 mb-0">
+            <i class="bi bi-arrow-repeat spin me-1" *ngIf="crawling"></i>
+            {{ crawlMessage }}
+          </div>
+
+          <!-- Loading -->
+          <div *ngIf="loadingTree && !crawlMessage" class="text-center py-4">
+            <div class="spinner-border spinner-border-sm text-primary"></div>
+            <div class="small text-muted mt-1">Caricamento struttura…</div>
+          </div>
+
+          <!-- Error -->
+          <div *ngIf="treeError && !loadingTree" class="alert alert-warning m-2 mb-0 small">
+            <i class="bi bi-exclamation-triangle"></i> {{ treeError }}
+          </div>
+
+          <!-- Tree body -->
+          <div class="tree-body custom-scrollbar" *ngIf="!loadingTree">
+            <ng-container *ngFor="let node of treeData">
+              <ng-container *ngTemplateOutlet="treeNodeTpl; context: { $implicit: node, depth: 0 }"></ng-container>
+            </ng-container>
+            <div *ngIf="treeData.length === 0 && !treeError && !loadingTree" class="text-muted text-center py-3 small">
+              <i class="bi bi-folder2 d-block mb-2" style="font-size:2rem;opacity:.3"></i>
+              Cerca e seleziona un'amministrazione per caricare la struttura.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RIGHT: Preview / Map / File list ──────── -->
+      <div class="col-md-8 col-lg-9 preview-col-outer">
+        <div class="preview-panel">
+          <!-- Preview Header -->
+          <div class="preview-header">
+            <span class="preview-title"><i class="bi bi-eye me-1"></i> {{ previewTitle || 'Anteprima' }}</span>
+            <div class="preview-header-actions d-flex align-items-center gap-1">
+              <button *ngIf="selectedPA" class="btn btn-sm btn-outline-secondary" (click)="showMapView()" title="Mappa">
+                <i class="bi bi-geo-alt"></i>
+              </button>
+              <a *ngIf="previewUrl" [href]="previewUrl" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Apri link originale
+              </a>
+            </div>
+          </div>
+
+          <!-- Preview Body -->
+          <div class="preview-body">
+
+            <!-- Incongruence Banner -->
+            <div class="incongruence-banner" *ngIf="showIncongruence">
+              <div class="alert alert-warning m-2 d-flex align-items-start small">
+                <i class="bi bi-exclamation-triangle-fill text-warning me-2 mt-1"></i>
+                <div class="flex-grow-1">
+                  <strong>Possibile incongruenza tra struttura e documenti</strong>
+                  <p class="mb-1">{{ incongruenceText }}</p>
+                  <button class="btn btn-sm btn-warning me-1" (click)="showAllFiles()">Apri lista documenti</button>
+                  <button class="btn btn-sm btn-outline-secondary" (click)="dismissIncongruence()">Chiudi</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- MAP -->
+            <div id="leaflet-map" class="map-container" [hidden]="!showMap || showFileList || previewUrl"></div>
+
+            <!-- FILE LIST -->
+            <div class="file-list-view custom-scrollbar" *ngIf="showFileList">
+              <!-- File list header with global actions -->
+              <div class="file-list-toolbar" *ngIf="files.length > 0">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <span class="small text-muted">{{ files.length }} documenti</span>
+                  <span *ngIf="getSelectedCount() > 0" class="badge bg-dark rounded-pill">{{ getSelectedCount() }} selezionati</span>
+                  <button *ngIf="ragEnabled && getSelectedPDFs().length > 0" class="btn btn-sm btn-outline-primary"
+                          (click)="startRAGAnalysis()" title="Analisi RAG sui PDF selezionati">
+                    <i class="bi bi-stars me-1"></i> Analisi RAG
+                    <span class="badge bg-primary ms-1">{{ getSelectedPDFs().length }}</span>
+                  </button>
+                  <button *ngIf="ragEnabled && getSelectedPDFs().length > 0" class="btn btn-sm btn-outline-success"
+                          (click)="openRagChat()" title="Apri chat RAG (max {{ RAG_CHAT_MAX_DOCS }} PDF)"
+                          [disabled]="ragChatValidating">
+                    <i class="bi bi-chat-dots me-1" *ngIf="!ragChatValidating"></i>
+                    <span *ngIf="ragChatValidating" class="spinner-border spinner-border-sm me-1"></span>
+                    Chat RAG
+                    <span class="badge ms-1" [ngClass]="getSelectedPDFs().length > RAG_CHAT_MAX_DOCS ? 'bg-danger' : 'bg-success'">{{ getSelectedPDFs().length }}/{{ RAG_CHAT_MAX_DOCS }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <table class="table table-hover mb-0 align-middle" *ngIf="files.length > 0">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th style="width:36px">
+                      <input type="checkbox" class="form-check-input"
+                             [checked]="selectAllChecked"
+                             (change)="toggleSelectAll()">
+                    </th>
+                    <th>Documento</th>
+                    <th style="width:100px" class="text-center">Tipo</th>
+                    <th style="width:200px" class="text-end">Azioni</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let file of files" class="file-row" [class.table-active]="isFileSelected(file)"
+                      (click)="toggleFileSelection(file)">
+                    <td (click)="$event.stopPropagation()">
+                      <input type="checkbox" class="form-check-input"
+                             [checked]="isFileSelected(file)"
+                             (change)="toggleFileSelection(file, $event)">
+                    </td>
+                    <td class="text-truncate" style="max-width:350px" [title]="file.name || file.url">
+                      <i class="bi {{ getFileIcon(file) }} me-2"></i>
+                      {{ file.name || file.url }}
+                      <!-- Metadata badges inline -->
+                      <span *ngIf="file.meta?.balance_status" class="badge ms-1"
+                            [ngClass]="{'bg-success': file.meta.balance_status === 'ok', 'bg-warning text-dark': file.meta.balance_status === 'pending', 'bg-danger': file.meta.balance_status === 'rejected'}">
+                        {{ file.meta.balance_status }}
+                      </span>
+                      <span *ngIf="file.meta?.fiscal_year" class="badge bg-info text-dark ms-1">{{ file.meta.fiscal_year }}</span>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge" [ngClass]="getFileTypeBadgeClass(file)">{{ getFileExtLabel(file) }}</span>
+                    </td>
+                    <td class="text-end" (click)="$event.stopPropagation()">
+                      <button *ngIf="isSchemaCandidate(file)" class="btn btn-sm btn-outline-secondary me-1"
+                              (click)="evaluateFileSchema(file)" title="Valuta Schema ANAC">
+                        <i class="bi bi-file-earmark-code"></i>
+                      </button>
+                      <button *ngIf="isBilancioCandidate(file)" class="btn btn-sm btn-outline-warning me-1"
+                              (click)="runBilancioAnalysis(file)" title="Analisi Bilancio">
+                        <i class="bi bi-bar-chart-line"></i>
+                      </button>
+                      <button class="btn btn-sm btn-outline-secondary me-1" (click)="analyzeDocument(file.url)" title="Sintesi AI">
+                        <i class="bi bi-lightbulb"></i>
+                      </button>
+                      <button class="btn btn-sm btn-outline-primary me-1" (click)="openPreview(file.url, file.name)" title="Anteprima">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                      <button class="btn btn-sm btn-primary" (click)="downloadFile(file.url)" title="Scarica">
+                        <i class="bi bi-download"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div *ngIf="files.length === 0" class="text-muted text-center py-4">
+                <i class="bi bi-folder2-open d-block mb-2" style="font-size:2rem;opacity:.3"></i>
+                Nessun documento disponibile.
+              </div>
+            </div>
+
+            <!-- IFRAME PREVIEW -->
+            <iframe *ngIf="safePreviewUrl && !showMap && !showFileList"
+                    [src]="safePreviewUrl"
+                    class="preview-iframe"
+                    sandbox="allow-same-origin allow-scripts"
+                    referrerpolicy="no-referrer"></iframe>
+
+            <!-- Placeholder -->
+            <div *ngIf="!showMap && !showFileList && !previewUrl" class="preview-placeholder">
+              <i class="bi bi-eye" style="font-size:3rem;opacity:.3"></i>
+              <p class="text-muted mt-2">Seleziona un nodo o un file per visualizzarne l'anteprima</p>
+            </div>
+          </div>
+
+          <!-- METADATA FOOTER -->
+          <div class="metadata-footer custom-scrollbar" *ngIf="selectedNode?.meta">
+            <h6 class="text-primary border-bottom pb-1 mb-2"><i class="bi bi-info-circle me-1"></i> Metadati</h6>
+            <div class="meta-badges">
+              <span class="badge bg-success me-1" *ngIf="getMetaTitle(selectedNode)">
+                <i class="bi bi-card-text me-1"></i> {{ getMetaTitle(selectedNode) }}
+              </span>
+              <span class="badge bg-info me-1" *ngIf="getMetaContentType(selectedNode)">
+                <i class="bi bi-tag me-1"></i> {{ getMetaContentType(selectedNode) }}
+              </span>
+              <span class="badge bg-info me-1" *ngIf="getMetaSize(selectedNode)">
+                <i class="bi bi-hdd me-1"></i> {{ getMetaSize(selectedNode) }}
+              </span>
+              <span class="badge bg-success me-1" *ngIf="getMetaAuthor(selectedNode)">
+                <i class="bi bi-person me-1"></i> {{ getMetaAuthor(selectedNode) }}
+              </span>
+              <span class="badge bg-success me-1" *ngIf="getMetaDate(selectedNode)">
+                <i class="bi bi-calendar-event me-1"></i> {{ getMetaDate(selectedNode) }}
+              </span>
+            </div>
+            <p class="small text-muted mt-2 mb-0" *ngIf="getMetaDescription(selectedNode)">
+              <strong>Descrizione:</strong> {{ getMetaDescription(selectedNode) }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer rimosso -->
+
+  <!-- ════════════════════════════════════════════════════
+       CRAWL CONFIRM MODAL
+       ════════════════════════════════════════════════════ -->
+  <div class="modal-backdrop" *ngIf="showCrawlConfirm" (click)="cancelCrawl()"></div>
+  <div class="tspl-modal" *ngIf="showCrawlConfirm">
+    <div class="tspl-modal-content">
+      <div class="tspl-modal-header">
+        <h5><i class="bi bi-arrow-clockwise me-2"></i> Aggiorna struttura</h5>
+        <button class="btn-close" (click)="cancelCrawl()"></button>
+      </div>
+      <div class="tspl-modal-body">
+        <p>Aggiornare la struttura per <strong>{{ selectedPA?.name }}</strong>?</p>
+        <div class="small text-muted mb-2">
+          Questa operazione esegue un crawl on demand e aggiorna l'indice.
+        </div>
+        <ul class="small mb-0">
+          <li><strong>Tempo stimato:</strong> 1–3 minuti</li>
+          <li><strong>Impatto:</strong> utilizzo maggiore di rete/CPU durante il crawl</li>
+          <li><strong>Risorse:</strong> tree-service, crawl4ai, Elasticsearch, Redis</li>
+        </ul>
+        <div class="mt-2 small text-muted" *ngIf="rootURL">
+          Root: <a [href]="rootURL" target="_blank">{{ rootURL }}</a>
+        </div>
+      </div>
+      <div class="tspl-modal-footer">
+        <button class="btn btn-outline-secondary" (click)="cancelCrawl()">Annulla</button>
+        <button class="btn btn-primary" (click)="startCrawl()">
+          <i class="bi bi-arrow-clockwise me-1"></i> Avvia aggiornamento
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════
+       AI SINGLE DOCUMENT MODAL
+       ════════════════════════════════════════════════════ -->
+  <div class="modal-backdrop" *ngIf="showAiModal" (click)="closeAiModal()"></div>
+  <div class="tspl-modal" *ngIf="showAiModal">
+    <div class="tspl-modal-content modal-lg">
+      <div class="tspl-modal-header">
+        <h5><i class="bi bi-lightbulb-fill text-warning me-2"></i> Sintesi AI Documento</h5>
+        <button class="btn-close" (click)="closeAiModal()"></button>
+      </div>
+      <div class="tspl-modal-body" style="max-height:60vh;overflow:auto">
+        <div *ngIf="aiLoading" class="text-center py-5">
+          <div class="spinner-border text-warning" style="width:3rem;height:3rem"></div>
+          <p class="mt-3 text-muted">L'Intelligenza Artificiale sta leggendo il documento...</p>
+        </div>
+        <div *ngIf="!aiLoading && aiContent" [innerHTML]="aiContent"></div>
+        <div *ngIf="!aiLoading && aiModel" class="text-end mt-2 small text-muted">
+          Modello: {{ aiModel }}
+        </div>
+      </div>
+      <div class="tspl-modal-footer">
+        <button class="btn btn-secondary" (click)="closeAiModal()">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════
+       RAG ANALYSIS OFFCANVAS
+       ════════════════════════════════════════════════════ -->
+  <div class="offcanvas-backdrop" *ngIf="showRagPanel" (click)="closeRagPanel()"></div>
+  <div class="tspl-offcanvas" [class.show]="showRagPanel">
+    <div class="offcanvas-header bg-primary text-white">
+      <h5><i class="bi bi-stars me-2"></i> Analisi RAG</h5>
+      <button class="btn-close btn-close-white" (click)="closeRagPanel()"></button>
+    </div>
+    <div class="offcanvas-body bg-light">
+      <div *ngIf="ragLoading" class="text-center py-5">
+        <div class="spinner-border text-primary" style="width:3rem;height:3rem"></div>
+        <p class="mt-3 text-muted">Analisi Semantica in corso...</p>
+        <p class="small text-muted" *ngIf="ragModel">Modello: {{ ragModel }}</p>
+      </div>
+      <div *ngIf="!ragLoading">
+        <div class="alert alert-info small" *ngIf="ragFileCount > 0">
+          <i class="bi bi-folder-check me-1"></i> Documenti Analizzati: <strong>{{ ragFileCount }}</strong>
+          <span *ngIf="ragModel" class="ms-2">| Modello: <strong>{{ ragModel }}</strong></span>
+        </div>
+        <div *ngIf="ragInvalid.length > 0" class="alert alert-warning small">
+          <i class="bi bi-exclamation-triangle me-1"></i> {{ ragInvalid.length }} file non validi
+        </div>
+        <!-- Accordion sections -->
+        <div *ngFor="let section of ragSections; let i = index" class="card mb-2">
+          <div class="card-header d-flex align-items-center" style="cursor:pointer"
+               (click)="section._expanded = !section._expanded">
+            <i class="bi {{ section.icon || 'bi-file-text' }} me-2"></i>
+            <strong class="flex-grow-1">{{ section.title }}</strong>
+            <i class="bi" [ngClass]="section._expanded ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+          </div>
+          <div class="card-body small" *ngIf="section._expanded" [innerHTML]="renderMarkdown(section.content)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════
+       SCHEMA EVAL OFFCANVAS
+       ════════════════════════════════════════════════════ -->
+  <div class="offcanvas-backdrop" *ngIf="showSchemaPanel" (click)="closeSchemaPanel()"></div>
+  <div class="tspl-offcanvas" [class.show]="showSchemaPanel">
+    <div class="offcanvas-header bg-light">
+      <h5><i class="bi bi-file-earmark-code me-2"></i> Valutazione Schema ANAC</h5>
+      <button class="btn-close" (click)="closeSchemaPanel()"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div *ngIf="schemaLoading" class="text-center py-5">
+        <div class="spinner-border text-primary" style="width:3rem;height:3rem"></div>
+        <p class="mt-3 text-muted">Estrazione in corso... L'operazione può richiedere 1-2 minuti.</p>
+      </div>
+      <div *ngIf="extractError && !schemaLoading" class="alert alert-danger small mb-3">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>Errore estrazione:</strong> {{ extractError }}
+      </div>
+      <div *ngFor="let result of schemaResults" class="card mb-2">
+        <div class="card-body small">
+          <div *ngIf="result.eligible">
+            <span class="badge" [ngClass]="result.best?.score >= 70 ? 'bg-success' : result.best?.score >= 40 ? 'bg-warning text-dark' : 'bg-secondary'">
+              Score: {{ result.best?.score }}%
+            </span>
+            <span class="ms-2">Schema: <strong>{{ result.best?.schema_key }}</strong></span>
+            <button class="btn btn-sm btn-outline-primary mt-2 d-block" (click)="extractStructuredData(result.source || files[0], result.best?.schema_id)">
+              <i class="bi bi-stars me-1"></i> Estrai dati strutturati
+            </button>
+          </div>
+          <div *ngIf="result.extracted" class="mt-2">
+            <div *ngIf="result.extracted.status === 'partial'" class="alert alert-warning small mb-2">
+              <i class="bi bi-exclamation-triangle me-1"></i>
+              <strong>Risultato parziale:</strong> Alcuni campi non sono conformi allo schema.
+              <details *ngIf="result.extracted.validation_warnings?.length" class="mt-1">
+                <summary class="small">Dettagli validazione</summary>
+                <ul class="small mt-1 mb-0">
+                  <li *ngFor="let w of result.extracted.validation_warnings">{{ w }}</li>
+                </ul>
+              </details>
+            </div>
+            <div *ngIf="result.extracted.completeness" class="mb-2">
+              <span class="badge" [ngClass]="result.extracted.completeness.pct >= 60 ? 'bg-success' : result.extracted.completeness.pct >= 30 ? 'bg-warning text-dark' : 'bg-secondary'">
+                Completezza: {{ result.extracted.completeness.pct }}%
+              </span>
+              <span class="small text-muted ms-2">{{ result.extracted.completeness.filled }}/{{ result.extracted.completeness.total }} campi</span>
+            </div>
+            <div *ngIf="result.extracted.report" [innerHTML]="renderMarkdown(result.extracted.report)"></div>
+            <details class="mt-2" *ngIf="result.extracted.data">
+              <summary class="small text-muted">Dati JSON estratti</summary>
+              <pre class="bg-light p-2 small mt-1" style="max-height:300px;overflow:auto">{{ result.extracted.data | json }}</pre>
+            </details>
+          </div>
+          <div *ngIf="!result.eligible && !result.extracted" class="text-muted">
+            <i class="bi bi-x-circle me-1"></i> Non idoneo per schema ANAC
+            <span *ngIf="result.error" class="d-block small">{{ result.error }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════
+       BILANCIO ANALYSIS OFFCANVAS
+       ════════════════════════════════════════════════════ -->
+  <div class="offcanvas-backdrop" *ngIf="showBilancioPanel" (click)="closeBilancioPanel()"></div>
+  <div class="tspl-offcanvas tspl-offcanvas-wide" [class.show]="showBilancioPanel">
+    <div class="offcanvas-header bg-light">
+      <h5><i class="bi bi-bar-chart-line me-2"></i> Analisi Bilancio</h5>
+      <button class="btn-close" (click)="closeBilancioPanel()"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div *ngIf="bilancioLoading" class="text-center py-5">
+        <div class="spinner-border text-primary" style="width:3rem;height:3rem"></div>
+        <p class="mt-3 text-muted">Analisi del bilancio in corso...</p>
+      </div>
+      <div *ngIf="!bilancioLoading && bilancioResult">
+        <!-- Error display -->
+        <div *ngIf="bilancioResult.error && !(bilancioResult.error === 'llm_invalid_json' && bilancioResult.raw_result)" class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          <strong>Errore durante l'analisi del bilancio:</strong><br>
+          {{ bilancioResult.error }}
+        </div>
+        <div *ngIf="bilancioResult.error === 'llm_invalid_json' && bilancioResult.raw_result" class="alert alert-warning">
+          <i class="bi bi-info-circle me-2"></i>
+          <strong>Analisi testuale:</strong> Il documento non contiene tabelle di bilancio standard.
+          L'AI ha fornito un'analisi descrittiva.
+        </div>
+        <div *ngIf="bilancioResult.meta" class="alert small mb-3" [ngClass]="bilancioResult.meta.mode === 'deterministic' ? 'alert-success' : 'alert-info'">
+          <i class="bi me-1" [ngClass]="bilancioResult.meta.mode === 'deterministic' ? 'bi-check-circle' : 'bi-cpu'"></i>
+          <span *ngIf="bilancioResult.meta.mode === 'deterministic'"><strong>Analisi diretta</strong> (estrazione deterministica dai dati del documento)</span>
+          <span *ngIf="bilancioResult.meta.mode !== 'deterministic'">Modello: <strong>{{ displayModelName(bilancioResult.meta.model) }}</strong>
+            <span *ngIf="bilancioResult.meta.mode" class="ms-2">| {{ displayModeName(bilancioResult.meta.mode) }}</span>
+          </span>
+        </div>
+        <div *ngIf="bilancioResult.dataset?.charts" class="mb-3">
+          <div *ngFor="let chart of getChartEntries()" class="card mb-2">
+            <div class="card-header small d-flex align-items-center">
+              <i class="bi me-2 text-primary" [ngClass]="{
+                'bi-bar-chart-line': chart.value?.chart === 'bar' || chart.value?.chart === 'waterfall',
+                'bi-pie-chart': chart.value?.chart === 'pie',
+                'bi-graph-up': chart.value?.chart === 'line',
+                'bi-grid-3x3': chart.value?.chart === 'heatmap'
+              }"></i>
+              <strong>{{ chart.title }}</strong>
+            </div>
+            <div class="card-body small">
+              <!-- Simple table: labels + data -->
+              <div class="table-responsive" *ngIf="chart.value?.labels && chart.value?.data && !chart.value?.datasets">
+                <table class="table table-sm table-bordered mb-0">
+                  <thead class="table-light"><tr><th>Voce</th><th class="text-end">Valore</th></tr></thead>
+                  <tbody>
+                    <tr *ngFor="let lbl of chart.value.labels; let i = index">
+                      <td>{{ lbl }}</td>
+                      <td class="text-end">{{ chart.value.data?.[i] | number:'1.2-2' }}{{ chart.value.unit === 'pct' ? ' %' : '' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- Multi-series table: datasets -->
+              <div *ngIf="chart.value?.datasets">
+                <div *ngFor="let ds of chart.value.datasets" class="mb-2">
+                  <strong class="small">{{ ds.label || 'Serie' }}</strong>
+                  <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0">
+                      <thead class="table-light"><tr><th>Voce</th><th class="text-end">Valore</th></tr></thead>
+                      <tbody>
+                        <tr *ngFor="let lbl of chart.value.labels; let i = index">
+                          <td>{{ lbl }}</td>
+                          <td class="text-end">{{ ds.data?.[i] | number:'1.2-2' }}{{ chart.value.unit === 'pct' ? ' %' : '' }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <!-- Heatmap: y_labels x x_labels matrix -->
+              <div class="table-responsive" *ngIf="chart.value?.chart === 'heatmap' && chart.value?.y_labels && chart.value?.values_pct">
+                <table class="table table-sm table-bordered mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Indicatore</th>
+                      <th *ngFor="let xl of chart.value.labels" class="text-end">{{ xl }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let yl of chart.value.y_labels; let ri = index">
+                      <td>{{ yl }}</td>
+                      <td *ngFor="let xl of chart.value.labels; let ci = index" class="text-end"
+                          [ngStyle]="{'background-color': chart.value.values_pct[ri]?.[ci] > 50 ? '#d4edda' : chart.value.values_pct[ri]?.[ci] > 20 ? '#fff3cd' : '#f8d7da'}">
+                        {{ chart.value.values_pct[ri]?.[ci] | number:'1.2-2' }} %
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- Fallback: show raw JSON -->
+              <details *ngIf="!chart.value?.labels && !chart.value?.datasets && chart.value?.chart !== 'heatmap'">
+                <summary class="small text-muted">Dati JSON</summary>
+                <pre class="bg-light p-2 small mt-1" style="max-height:200px;overflow:auto">{{ chart.value | json }}</pre>
+              </details>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="bilancioResult.raw_result" [innerHTML]="renderMarkdown(bilancioResult.raw_result)"></div>
+        <details class="mt-3" *ngIf="bilancioResult.dataset">
+          <summary class="small text-muted">Dataset JSON completo</summary>
+          <pre class="bg-light p-2 small mt-1" style="max-height:300px;overflow:auto">{{ bilancioResult.dataset | json }}</pre>
+        </details>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     RAG VALIDATION POPUP
+     ═══════════════════════════════════════════════════ -->
+<div class="modal-backdrop fade show" *ngIf="showRagValidationPopup" (click)="closeRagValidationPopup()"></div>
+<div class="modal fade show d-block" tabindex="-1" *ngIf="showRagValidationPopup">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          Impossibile avviare Chat RAG
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeRagValidationPopup()"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Generic error message -->
+        <div *ngIf="ragValidationError" class="alert alert-danger small">
+          <i class="bi bi-x-circle me-1"></i> {{ ragValidationError }}
+        </div>
+
+        <!-- Per-document results -->
+        <div *ngIf="ragValidationResults.length > 0">
+          <p class="small text-muted mb-2">Risultato verifica caricamento documenti:</p>
+          <div *ngFor="let r of ragValidationResults" class="d-flex align-items-start mb-2 p-2 rounded"
+               [ngClass]="r.ok ? 'bg-light' : 'bg-danger bg-opacity-10'">
+            <i class="bi me-2 mt-1" [ngClass]="r.ok ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'"></i>
+            <div class="flex-grow-1 small">
+              <strong class="text-truncate d-block" style="max-width:350px" [title]="r.title">{{ r.title }}</strong>
+              <span *ngIf="r.ok" class="text-muted">
+                {{ r.chars | number }} caratteri estratti
+                <span *ngIf="r.truncated" class="badge bg-warning text-dark ms-1">troncato</span>
+              </span>
+              <span *ngIf="!r.ok" class="text-danger">{{ r.error }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-info small mt-2 mb-0" *ngIf="ragValidationResults.length > 0 && !ragValidationAllOk">
+          <i class="bi bi-info-circle me-1"></i>
+          I documenti contrassegnati in rosso non possono essere scaricati o il loro contenuto non è estraibile.
+          Deselezionali e riprova con documenti diversi.
+        </div>
+
+        <!-- Domande suggerite per la chat RAG (valutazione documenti) -->
+        <div class="mt-3 pt-3 border-top">
+          <p class="small fw-semibold text-muted mb-2">Domande suggerite per la chat (quando i documenti saranno validi):</p>
+          <ul class="small text-muted mb-0 ps-3">
+            <li class="mb-1">Quali sono le voci principali di spesa e entrata e i relativi importi o percentuali?</li>
+            <li class="mb-1">Quali programmi, obiettivi o missioni sono indicati nel documento?</li>
+            <li class="mb-1">Quali scadenze, date critiche o impegni sono menzionati?</li>
+            <li>Quali criticità, rischi o note di attenzione sono presenti nei documenti?</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeRagValidationPopup()">Chiudi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     RECURSIVE TREE NODE TEMPLATE
+     ═══════════════════════════════════════════════════ -->
+<ng-template #treeNodeTpl let-node let-depth="depth">
+  <div class="tree-node" [style.padding-left.px]="depth * 16">
+    <div class="tree-node-row"
+         [class.selected]="isSelected(node)"
+         (click)="selectNode(node)">
+      <!-- Expand/collapse toggle -->
+      <span *ngIf="hasChildren(node)" class="tree-toggle" (click)="toggleNode(node, $event)">
+        <i class="bi" [ngClass]="isExpanded(node) ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+      </span>
+      <span *ngIf="!hasChildren(node)" class="tree-toggle-placeholder"></span>
+      <!-- Folder/file icon -->
+      <i class="bi" [ngClass]="getNodeIcon(node)"></i>
+      <!-- Label -->
+      <span class="tree-label">{{ displayTitle(node) }}</span>
+      <!-- Child count badge -->
+      <span *ngIf="node.children?.length" class="badge bg-secondary badge-sm ms-1">{{ node.children.length }}</span>
+      <!-- Inline action buttons for file nodes -->
+      <span *ngIf="!isFolder(node) && node.url" class="tree-node-actions" (click)="$event.stopPropagation()">
+        <button class="btn btn-link btn-sm p-0 ms-1 text-warning" (click)="analyzeDocument(node.url)" title="Sintesi AI">
+          <i class="bi bi-stars" style="font-size:.75rem"></i>
+        </button>
+        <button class="btn btn-link btn-sm p-0 ms-1" (click)="downloadFile(node.url)" title="Scarica">
+          <i class="bi bi-download" style="font-size:.75rem"></i>
+        </button>
+      </span>
+    </div>
+    <!-- Children container -->
+    <div *ngIf="hasChildren(node) && isExpanded(node)">
+      <ng-container *ngFor="let child of node.children">
+        <ng-container *ngTemplateOutlet="treeNodeTpl; context: { $implicit: child, depth: depth + 1 }"></ng-container>
+      </ng-container>
+    </div>
+  </div>
+</ng-template>

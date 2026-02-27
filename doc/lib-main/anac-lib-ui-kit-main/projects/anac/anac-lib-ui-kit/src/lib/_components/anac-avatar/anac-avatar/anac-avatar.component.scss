@@ -1,0 +1,22 @@
+@import "../../../shared-styles/anac-styles.scss";
+
+.avatar-primary {
+    background-color: $my-primary !important;
+}
+
+.avatar-secondary {
+    background-color: $my-secondary !important;
+}
+
+.avatar {
+    flex-shrink: 0;
+}
+
+.extra-anac-text {
+    font-size: 14px;
+    text-transform: uppercase;
+}
+
+p {
+    color: $white !important;
+}

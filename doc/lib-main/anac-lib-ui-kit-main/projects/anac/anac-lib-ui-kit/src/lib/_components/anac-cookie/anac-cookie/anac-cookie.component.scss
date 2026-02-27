@@ -1,0 +1,27 @@
+@import "../../../shared-styles/anac-styles.scss";
+
+.cookie-bar {
+    position: fixed;
+    bottom: 0;
+    background-color: $my-cookie;
+    color: $white;
+    width: 100%;
+    left: 50%;
+    right: auto;
+    -webkit-transform: translateX(-50%);
+    transform: translateX(-50%);
+    border-radius: 4px 4px 0 0;
+    z-index: 1000;
+    border-top: 2px solid $white;
+    text-align: center;
+    padding: 1rem;
+    p{
+        color: $white !important;
+    }
+}
+
+.cookiebar-buttons{
+    .btn.btn-primary{
+        color: $white !important;
+    }
+}

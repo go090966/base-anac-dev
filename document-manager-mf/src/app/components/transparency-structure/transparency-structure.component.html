@@ -1,0 +1,276 @@
+<div class="tspl-struttura">
+
+  <!-- ── Breadcrumb + title ──────────────────────── -->
+  <div class="struttura-topbar">
+    <button class="btn btn-sm btn-outline-secondary me-2" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <nav aria-label="breadcrumb" class="d-inline">
+      <ol class="breadcrumb mb-0 d-inline-flex">
+        <li class="breadcrumb-item"><a routerLink="/transparency">Trasparenza PA</a></li>
+        <li class="breadcrumb-item active">Verifica Conformità &mdash; {{ paName || paCode }}</li>
+      </ol>
+    </nav>
+    <div class="ms-auto d-flex gap-1"></div>
+  </div>
+
+  <!-- ── Purpose explanation ─────────────────────── -->
+  <div class="conformita-intro">
+    <div class="conformita-intro-inner">
+      <h5 class="mb-1"><i class="fas fa-check-double text-primary me-2"></i>Verifica Conformità - Amministrazione Trasparente</h5>
+      <p class="mb-0 text-muted small">
+        Questa pagina verifica se la sezione <strong>Amministrazione Trasparente</strong> di <strong>{{ paName || paCode }}</strong>
+        contiene tutte le sotto-sezioni richieste dal <strong>d.lgs. 33/2013</strong>.
+        Per ogni voce obbligatoria viene indicato se sono stati trovati documenti corrispondenti
+        (<span class="status-dot dot-ok d-inline-block" style="width:8px;height:8px"></span> presente)
+        oppure se mancano
+        (<span class="status-dot dot-missing d-inline-block" style="width:8px;height:8px"></span> assente).
+        Seleziona una sezione per vederne i dettagli e valutare la conformità allo schema.
+      </p>
+    </div>
+  </div>
+
+  <!-- ── Loading ─────────────────────────────────── -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+    <p class="text-muted mt-2">Caricamento verifica conformità…</p>
+  </div>
+
+  <!-- ── Stats bar ───────────────────────────────── -->
+  <div *ngIf="!loading" class="stats-bar">
+    <div class="stats-info">
+      <span class="badge bg-success me-1">{{ coveredCount }} coperte</span>
+      <span class="badge bg-danger me-1">{{ totalSections - coveredCount }} mancanti</span>
+      <span class="text-muted small">su {{ totalSections }} sezioni d.lgs. 33/2013</span>
+    </div>
+    <div class="progress stats-progress">
+      <div class="progress-bar bg-success"
+           role="progressbar"
+           [style.width.%]="coveragePercent"
+           [attr.aria-valuenow]="coveragePercent">
+        {{ coveragePercent }}%
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main layout ─────────────────────────────── -->
+  <div *ngIf="!loading" class="row g-2 mt-1 struttura-row">
+
+    <!-- LEFT: AT section tree -->
+    <div class="col-md-5">
+      <div class="at-tree-panel">
+        <div class="at-tree-header">
+          <i class="fas fa-balance-scale"></i> Sezioni obbligatorie (d.lgs. 33/2013)
+        </div>
+        <div class="at-tree-body">
+          <div *ngFor="let result of sectionResults"
+               class="at-section-row"
+               [class.covered]="result.covered"
+               [class.selected]="selectedSection === result"
+               (click)="selectSection(result)">
+            <span class="status-dot" [ngClass]="result.covered ? 'dot-ok' : 'dot-missing'"></span>
+            <div class="at-section-info">
+              <div class="at-section-label">{{ result.section.label }}</div>
+              <div class="at-section-art text-muted small">
+                {{ result.section.articolo }}
+                <i *ngIf="result.section.schemaKey" class="bi bi-check-circle-fill text-primary ms-1" title="Schema di pubblicazione disponibile"></i>
+              </div>
+            </div>
+            <span class="badge bg-secondary ms-auto" *ngIf="result.files.length">
+              {{ result.files.length }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Detail panel -->
+    <div class="col-md-7">
+      <div class="at-detail-panel">
+        <div *ngIf="!selectedSection" class="detail-placeholder">
+          <i class="fas fa-hand-pointer fa-3x text-muted"></i>
+          <p class="text-muted mt-2">Seleziona una sezione obbligatoria dall'elenco a sinistra per verificare la presenza dei documenti e valutare la conformità.</p>
+        </div>
+
+        <div *ngIf="selectedSection">
+          <div class="detail-header">
+            <h5>
+              <span class="status-dot me-2"
+                    [ngClass]="selectedSection.covered ? 'dot-ok' : 'dot-missing'"></span>
+              {{ selectedSection.section.label }}
+            </h5>
+            <span class="badge bg-light text-dark">{{ selectedSection.section.articolo }}</span>
+          </div>
+
+          <!-- Coverage summary -->
+          <div class="detail-summary mb-3">
+            <span *ngIf="selectedSection.files.length" class="badge bg-success me-1">
+              <i class="bi bi-file-earmark-check"></i> {{ selectedSection.files.length }} documenti trovati
+            </span>
+            <span *ngIf="selectedSection.branch" class="badge bg-info me-1">
+              <i class="bi bi-diagram-3"></i> Sezione presente nell'albero
+            </span>
+            <span *ngIf="!selectedSection.covered" class="badge bg-danger">
+              <i class="bi bi-exclamation-triangle"></i> Non trovata
+            </span>
+          </div>
+
+          <!-- Schema evaluation -->
+          <div class="detail-actions mb-3">
+            <button class="btn btn-sm btn-outline-primary"
+                    (click)="evaluateSection(selectedSection)"
+                    [disabled]="!selectedSection.section.schemaKey || !selectedSection.files.length || selectedSection.evaluation?.loading">
+              <i class="fas fa-check-circle"></i> Valuta conformità schema
+            </button>
+            <span *ngIf="!selectedSection.section.schemaKey" class="no-schema-hint">
+              <i class="bi bi-info-circle"></i> Nessuno schema di pubblicazione disponibile
+            </span>
+            <span *ngIf="selectedSection.section.schemaKey && !selectedSection.files.length" class="no-schema-hint">
+              <i class="bi bi-file-earmark-x"></i> Nessun documento trovato da valutare
+            </span>
+          </div>
+
+          <!-- Evaluation result -->
+          <div *ngIf="selectedSection.evaluation && !selectedSection.evaluation.loading"
+               class="eval-container"
+               [ngClass]="selectedSection.evaluation.error ? 'eval-error' : 'eval-ok'">
+            <div *ngIf="selectedSection.evaluation.error" class="eval-error-msg">
+              <i class="bi bi-exclamation-triangle me-1"></i>Valutazione non disponibile
+              <div *ngIf="selectedSection.evaluation.errorDetail" class="eval-error-detail">
+                {{ selectedSection.evaluation.errorDetail }}
+              </div>
+            </div>
+            <div *ngIf="!selectedSection.evaluation.error">
+              <div class="eval-header">
+                <i class="bi bi-clipboard-check me-1"></i>
+                <span>Risultato valutazione &mdash; Schema {{ selectedSection.section.schemaKey }}</span>
+                <span class="badge bg-secondary ms-2">{{ selectedSection.evaluation.count || 0 }} documenti</span>
+                <span *ngIf="selectedSection.evaluation.conformCount > 0" class="badge bg-success ms-1">
+                  {{ selectedSection.evaluation.conformCount }} conformi
+                </span>
+              </div>
+              <div *ngIf="selectedSection.evaluation.results" class="eval-results">
+                <div *ngFor="let r of selectedSection.evaluation.results" class="eval-row">
+                  <span class="eval-badge" [ngClass]="r.eligible ? 'eval-badge-ok' : 'eval-badge-warn'">
+                    {{ r.eligible ? 'Conforme' : 'Non conforme' }}
+                  </span>
+                  <div class="eval-row-body">
+                    <div class="eval-row-title">{{ r.title || r.url }}</div>
+                    <div *ngIf="r.ext" class="eval-row-meta">Formato: {{ r.ext }}</div>
+                    <div *ngIf="r.conformityNote" class="eval-row-meta">{{ r.conformityNote }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="selectedSection.evaluation?.loading" class="text-center py-2">
+            <div class="spinner-border spinner-border-sm text-primary"></div>
+            <span class="ms-1 small">Valutazione in corso…</span>
+          </div>
+
+          <!-- Tree branch info -->
+          <div *ngIf="selectedSection.branch" class="branch-info mb-3">
+            <h6 class="mb-2"><i class="bi bi-diagram-3 me-1"></i> Sotto-albero dal crawl</h6>
+            <div class="branch-label">
+              <i class="bi bi-folder2-open text-primary me-1"></i>
+              <strong>{{ selectedSection.branch.title || selectedSection.branch.label }}</strong>
+            </div>
+            <div *ngIf="selectedSection.branch.url" class="small text-muted mt-1">
+              <a [href]="selectedSection.branch.url" target="_blank" class="text-decoration-none">
+                <i class="bi bi-box-arrow-up-right me-1"></i>{{ selectedSection.branch.url }}
+              </a>
+            </div>
+          </div>
+
+          <!-- Files list -->
+          <div class="detail-files">
+            <h6 *ngIf="selectedSection.files.length">
+              <i class="fas fa-folder-open"></i> Documenti trovati ({{ selectedSection.files.length }})
+            </h6>
+            <div class="file-row" *ngFor="let file of selectedSection.files">
+              <i class="bi {{ getFileIcon(file) }}"></i>
+              <div class="file-info">
+                <span class="file-name">{{ file.title || file.name || file.url }}</span>
+                <span *ngIf="file.path_labeled" class="file-path text-muted small d-block">{{ file.path_labeled }}</span>
+              </div>
+              <div class="ms-auto d-flex gap-1">
+                <button *ngIf="isBilancioSection && isBilancioFile(file)"
+                        class="btn btn-sm btn-outline-info"
+                        (click)="openBilancioAnalysis(file); $event.stopPropagation()">
+                  <i class="fas fa-chart-bar"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-primary" (click)="downloadFile(file.url)">
+                  <i class="fas fa-download"></i>
+                </button>
+              </div>
+            </div>
+            <div *ngIf="selectedSection.files.length === 0 && !selectedSection.branch" class="text-muted small py-3 text-center">
+              <i class="fas fa-exclamation-circle"></i> Nessun documento trovato per questa sezione.
+              <br>La sezione potrebbe non essere presente sul sito della PA oppure potrebbe essere necessario avviare un crawl dalla pagina Trasparenza PA.
+            </div>
+            <div *ngIf="selectedSection.files.length === 0 && selectedSection.branch" class="text-muted small py-3 text-center">
+              <i class="bi bi-info-circle"></i> La sezione è presente nell'albero ma non sono stati trovati documenti scaricabili al suo interno.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Analysis offcanvas ──────────────────────── -->
+  <div class="offcanvas-backdrop" *ngIf="showAnalysis" (click)="closeAnalysis()"></div>
+  <div class="analysis-offcanvas" [class.open]="showAnalysis">
+    <div class="offcanvas-header">
+      <h5><i class="fas fa-chart-bar me-2"></i> Analisi Bilancio</h5>
+      <button class="btn-close" (click)="closeAnalysis()"></button>
+    </div>
+    <div class="offcanvas-body">
+      <!-- File info -->
+      <div *ngIf="bilancioFile" class="alert alert-light border mb-3">
+        <i class="bi bi-file-earmark-bar-graph me-1"></i>
+        <strong>{{ bilancioFile.title || bilancioFile.name || bilancioFile.url }}</strong>
+        <div *ngIf="bilancioFile.path_labeled" class="text-muted small">{{ bilancioFile.path_labeled }}</div>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="analysisLoading" class="text-center py-4">
+        <div class="spinner-border text-primary"></div>
+        <p class="text-muted mt-2">Analisi bilancio in corso…</p>
+      </div>
+
+      <!-- Error -->
+      <div *ngIf="!analysisLoading && analysisResult?.error" class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-1"></i> {{ analysisResult.error }}
+      </div>
+
+      <!-- Charts -->
+      <div *ngIf="!analysisLoading && analysisResult && !analysisResult.error">
+        <div id="bilancioChartsContainer"></div>
+
+        <!-- Dataset details -->
+        <div *ngIf="analysisResult.dataset" class="mt-3">
+          <div class="card shadow-sm">
+            <div class="card-header bg-white">
+              <button class="btn btn-sm btn-outline-secondary w-100" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#bilancioJsonCollapse">
+                <i class="bi bi-code-slash me-1"></i> Mostra dati grezzi (JSON)
+              </button>
+            </div>
+            <div class="collapse" id="bilancioJsonCollapse">
+              <div class="card-body">
+                <pre class="analysis-json mb-0">{{ analysisResult.dataset | json }}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary when no charts -->
+        <div *ngIf="analysisResult.status === 'success' && !analysisResult.dataset?.charts"
+             class="alert alert-info">
+          <i class="bi bi-info-circle me-1"></i>
+          L'analisi è stata eseguita con successo ma non sono disponibili dati grafici per questo documento.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Created with Liquid Studio 2020 (https://www.liquid-technologies.com) -->
+<ns:art13 xmlns:ns="dlgs33_1_0_0">
+
+    <ns:metadata>
+        <ambitoSoggettivo>Soggetto tenuto all'obbligo di pubblicazione</ambitoSoggettivo>
+        <codiceFiscale>12545878457</codiceFiscale>
+        <dataPubblicazioneSintesi>2023-01-17+01:00</dataPubblicazioneSintesi>
+        <licenza>IODL</licenza>
+    </ns:metadata>
+
+    <ns:schemaOrdiniCollegiProfessionali>
+        <ns:organigramma>http://www.mysite.com</ns:organigramma>
+        <ns:riferimenti>
+            <ns:recapitoTelefonico>3334567890</ns:recapitoTelefonico>
+            <ns:postaElettronicaOrdinaria>email@abc.it</ns:postaElettronicaOrdinaria>
+            <ns:postaElettronicaCertificata>pec@abc.it</ns:postaElettronicaCertificata>
+        </ns:riferimenti>
+    </ns:schemaOrdiniCollegiProfessionali>
+    
+</ns:art13>

@@ -1,0 +1,93 @@
+@import "../../../shared-styles/anac-styles.scss";
+
+.card-text {
+    color: $my-text !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    .mt-2{
+        color: $my-text !important;
+    }
+}
+
+.card-title {
+    color: $my-title !important;
+    font-size: 21.6px !important;
+    font-weight: 700 !important;
+}
+
+.text {
+    color: $my-primary-btn;
+    font-weight: 600 !important;
+}
+
+.card {
+    .categoryicon-top {
+        .text {
+            color: $my-text !important;
+        }
+    }
+}
+
+.noline {
+    text-decoration: none !important;
+}
+
+a:not([href]),
+a:not([href]):hover {
+    color: $my-primary-btn !important;
+}
+
+.bg-anac-card-secondary {
+    background: rgb(243, 248, 255);
+}
+
+.data {
+    color: $my-title !important;
+}
+
+.dataR {
+    margin-left: auto !important;
+}
+
+.dataR::before {
+    display: none !important;
+}
+
+.card .it-card-footer {
+    display: block !important;
+}
+
+.tag-anac {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.card-tag {
+    padding: 0 10px !important;
+}
+
+.head-tags {
+    margin-bottom: 20px !important;
+}
+
+.inline-tag {
+    display: flex;
+    font-size: 0.7777777777777778em;
+    color: $my-title;
+}
+
+.rounded {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50% !important;
+    background: #e9f0ff;
+    width: 40px;
+    height: 40px;
+    margin-right: 9.33333px;
+    flex-shrink: 0;
+}
+
+.blueIcon {
+    fill: $my-title !important;
+}

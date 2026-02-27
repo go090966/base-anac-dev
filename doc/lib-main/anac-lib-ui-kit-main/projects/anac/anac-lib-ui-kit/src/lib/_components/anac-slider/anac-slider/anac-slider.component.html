@@ -1,0 +1,13 @@
+<div style="padding-top:0.5rem;">
+
+    <div class="range" data-range>
+        <label attr.for="{{id}}" class="slider-label justify content center">{{label}}</label>
+        <input [id]="id" type="range" value="1" min="1" [max]="ratingNumber" step="1" attr.list="{{id + '_options'}}" class="range__input"
+            data-range-input [(ngModel)]="rating" (change)="getRating()" />
+
+        <!-- Options -->
+        <datalist aria-label="Range di numeri" class="range__list" [id]="id + '_options'">
+            <option [value]="opt" [attr.data-range-link]="'step-'+opt" *ngFor="let opt of options"></option>
+        </datalist>
+    </div>
+</div>

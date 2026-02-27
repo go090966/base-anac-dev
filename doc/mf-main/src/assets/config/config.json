@@ -1,0 +1,15 @@
+{
+    "ambiente": "sviluppo",
+    "project": "ui-kit-app",
+    "logs": true,
+    "isProd": false,
+    "backendAPI": {
+        "amministrazionePortaleApi": "/portale-api/"
+    },
+    "logging": {
+        "serverUrl": "/logging-api/api/logServizioFrontend",
+        "serverLogLevel": 0,
+        "level": 0,
+        "disableConsoleLogging": false
+    }
+}

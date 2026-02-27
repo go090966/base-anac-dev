@@ -1,0 +1,16 @@
+{
+  "name": "@anacnpm/anac-lib-language",
+  "author": "DXC",
+  "description": "ANAC LIB - language",
+  "version": "1.0.4",
+  "peerDependencies": {
+    "@angular/common": "^12.2.0",
+    "@angular/core": "^12.2.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@types/jquery": "^3.5.14"
+  }
+}

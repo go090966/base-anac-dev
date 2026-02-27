@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Created with Liquid Studio 2020 (https://www.liquid-technologies.com) -->
+<ns:art13 xmlns:ns="dlgs33_1_0_0">
+
+    <ns:metadata>
+        <ambitoSoggettivo>Soggetto tenuto all'obbligo di pubblicazione</ambitoSoggettivo>
+        <codiceFiscale>12545878457</codiceFiscale>
+        <dataPubblicazioneSintesi>2023-01-17+01:00</dataPubblicazioneSintesi>
+        <licenza>IODL</licenza>
+    </ns:metadata>
+    <ns:schemaPubblicheAmministrazioni>
+        <ns:organiDiIndirizzoPolitico>
+            <ns:organoIstituzionale>
+                <ns:denominazione>Denom organo istituz A</ns:denominazione>
+                <ns:competenze>Competenze organo istituz</ns:competenze>
+                <ns:ufficio>
+                    <ns:denominazioneUfficioDirigenziale>Uff dirig 1</ns:denominazioneUfficioDirigenziale>
+                    <ns:competenze>Compet uff dirig 1</ns:competenze>
+                    <ns:nominativo>Mario Rossi</ns:nominativo>
+                    <ns:qualifica>Qualifica dirig.</ns:qualifica>
+                    <ns:riferimenti>
+                        <ns:recapitoTelefonico>3334567890</ns:recapitoTelefonico>
+                        <ns:postaElettronicaOrdinaria>email@abc.it</ns:postaElettronicaOrdinaria>
+                        <ns:postaElettronicaCertificata>pec@abc.it</ns:postaElettronicaCertificata>
+                    </ns:riferimenti>
+                </ns:ufficio>
+                <ns:ufficio>
+                    <ns:denominazioneUfficioDirigenziale>Uff dirig 2</ns:denominazioneUfficioDirigenziale>
+                    <ns:competenze>Compet uff dirig 2</ns:competenze>
+                    <ns:nominativo>Mario Rossi</ns:nominativo>
+                    <ns:qualifica>Qualifica dirig.</ns:qualifica>
+                    <ns:riferimenti>
+                        <ns:recapitoTelefonico>3334567890</ns:recapitoTelefonico>
+                        <ns:postaElettronicaOrdinaria>email@abc.it</ns:postaElettronicaOrdinaria>
+                        <ns:postaElettronicaCertificata>pec@abc.it</ns:postaElettronicaCertificata>
+                    </ns:riferimenti>                
+                </ns:ufficio>
+            </ns:organoIstituzionale>
+            <ns:organoIstituzionale>
+                <ns:denominazione>Denom organo istituz B</ns:denominazione>
+                <ns:competenze>Competenze organo istituz</ns:competenze>
+                <ns:ufficio>
+                    <ns:denominazioneUfficioDirigenziale>Uff dirig 1</ns:denominazioneUfficioDirigenziale>
+                    <ns:competenze>Compet uff dirig 1</ns:competenze>
+                    <ns:nominativo>Mario Rossi</ns:nominativo>
+                    <ns:qualifica>Qualifica dirig.</ns:qualifica>
+                    <ns:riferimenti>
+                        <ns:recapitoTelefonico>3334567890</ns:recapitoTelefonico>
+                        <ns:postaElettronicaOrdinaria>email@abc.it</ns:postaElettronicaOrdinaria>
+                        <ns:postaElettronicaCertificata>pec@abc.it</ns:postaElettronicaCertificata>
+                    </ns:riferimenti>
+                </ns:ufficio>
+                <ns:ufficio>
+                    <ns:denominazioneUfficioDirigenziale>Uff dirig 2</ns:denominazioneUfficioDirigenziale>
+                    <ns:competenze>Compet uff dirig 2</ns:competenze>
+                    <ns:nominativo>Mario Rossi</ns:nominativo>
+                    <ns:qualifica>Qualifica dirig.</ns:qualifica>
+                    <ns:riferimenti>
+                        <ns:recapitoTelefonico>3334567890</ns:recapitoTelefonico>
+                        <ns:postaElettronicaOrdinaria>email@abc.it</ns:postaElettronicaOrdinaria>
+                        <ns:postaElettronicaCertificata>pec@abc.it</ns:postaElettronicaCertificata>
+                    </ns:riferimenti>
+                </ns:ufficio>
+            </ns:organoIstituzionale>
+        </ns:organiDiIndirizzoPolitico>
+        <ns:organigramma>http://www.mysite.com</ns:organigramma>
+    </ns:schemaPubblicheAmministrazioni>
+    
+</ns:art13>

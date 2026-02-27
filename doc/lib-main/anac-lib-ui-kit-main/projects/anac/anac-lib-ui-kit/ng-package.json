@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../../dist",
+  "lib": {
+    "entryFile": "src/public-api.ts",
+    "umdModuleIds": {
+      "bootstrap-italia": "bootstrap-italia",
+      "@ng-bootstrap/ng-bootstrap":"@ng-bootstrap/ng-bootstrap",
+      "@ng-select/ng-select":"@ng-select/ng-select"
+    }
+  },
+  "assets": [
+    "src/lib/shared-styles/colors.scss",
+    "src/lib/shared-styles/anac-styles.scss",
+    "src/lib/shared-styles/anac-button-style.scss",
+    "src/lib/shared-styles/anac-select-style.scss",
+    "src/lib/shared-styles/swiper.min.scss",
+    "src/lib/shared-styles/ngb-styles.scss",
+    "src/lib/shared-styles/anac-form-style.scss",
+    "src/lib/shared-styles/anac-formio-style.scss"
+  ]
+}

@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!--Created with Liquid Studio 2020 (https://www.liquid-technologies.com)-->
+<xs:schema xmlns:dlgs33_1_0_0="dlgs33-templates-v1.0.0" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="dlgs33_1_0_0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <xs:import schemaLocation="dlgs33-commons-v1.0.0.xsd" />
+    <xs:element name="art4bis">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="metadata" type="MetadataTypeDef" />
+                <xs:element name="sintesiPagamenti" xmlns:q1="dlgs33_1_0_0" type="q1:SintesiPagamentiTypeDef" />
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    
+    <xs:complexType name="SintesiPagamentiTypeDef">
+        <xs:sequence>
+            <xs:element maxOccurs="unbounded" name="datiIdentificativiDelPagamento" xmlns:q1="dlgs33_1_0_0" type="q1:PagamentoTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+    <xs:complexType name="PagamentoTypeDef">
+        <xs:sequence>
+            <xs:element name="annoDiRiferimento" type="AnnoRifTypeDef" />
+            <xs:element name="trimestreDiRiferimento" xmlns:q1="dlgs33_1_0_0" type="q1:TrimestreTypeDef" />
+            <xs:choice>
+                <xs:element name="uscitaCorrente" xmlns:q1="dlgs33_1_0_0" type="q1:UscitaCorrenteTypeDef" />
+                <xs:element name="uscitaInContoCapitale" xmlns:q1="dlgs33_1_0_0" type="q1:UscitaInContoCapitaleTypeDef" />
+            </xs:choice>            
+            <xs:element name="importo" type="ImportoTypeDef" />
+            <xs:element name="beneficiario" xmlns:q1="dlgs33_1_0_0" type="q1:BeneficiarioTypeDef" />
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:simpleType name="TrimestreTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[1-4]{1,1}"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:complexType name="BeneficiarioTypeDef">
+        <xs:sequence>
+            <xs:choice>
+                <xs:element name="personaFisica" xmlns:q1="dlgs33_1_0_0" type="q1:BeneficiarioPfTypeDef" />
+                <xs:element name="personaGiuridica" type="CodiceFiscalePgTypeDef" />
+            </xs:choice>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:simpleType name="BeneficiarioPfTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Soggetto privato" />
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="UscitaCorrenteTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Acquisto di beni e di servizi" />
+            <xs:enumeration value="Contributi in conto esercizio" />
+            <xs:enumeration value="Interessi passivi" />
+            <xs:enumeration value="Altre spese per attivita' finanziarie" />
+            <xs:enumeration value="Altre spese correnti" />
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="UscitaInContoCapitaleTypeDef">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Investimenti in beni materiali" />
+            <xs:enumeration value="Investimenti in beni immateriali" />
+            <xs:enumeration value="Investimenti in attivita' finanziarie" />
+            <xs:enumeration value="Contributi in conto capitale" />
+            <xs:enumeration value="Altre spese in conto capitale" />            
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>
