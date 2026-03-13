@@ -10,8 +10,8 @@ WORKDIR /app
 # Copy package files
 COPY package.json ./
 
-# Install dependencies (senza NODE_OPTIONS, altrimenti node la rifiuta)
-RUN npm install
+# Install dependencies (--legacy-peer-deps per compatibilità Angular 12 + chart.js)
+RUN npm install --legacy-peer-deps
 
 # Copy project files
 COPY . .
@@ -40,6 +40,38 @@ RUN echo 'server { \
     root /usr/share/nginx/html; \
     index index.html; \
     set $backend_host document-manager-ms:8081; \
+    set $pt_backend pt-scraper-bfs-dev:8080; \
+    set $elysia_backend elysia-dev:8000; \
+    set $gdelt_backend gdelt-news-analyzer-dev:9001; \
+    location /api/news/ { \
+        rewrite ^/api/news/(.*)$ /api/news/$1 break; \
+        proxy_pass http://$gdelt_backend; \
+        proxy_http_version 1.1; \
+        proxy_set_header Host $host; \
+        proxy_set_header X-Real-IP $remote_addr; \
+        proxy_read_timeout 180s; \
+        proxy_buffering off; \
+    } \
+    location /api/risk/ { \
+        rewrite ^/api/risk/(.*)$ /api/risk/$1 break; \
+        proxy_pass http://$elysia_backend; \
+        proxy_http_version 1.1; \
+        proxy_set_header Host $host; \
+        proxy_set_header X-Real-IP $remote_addr; \
+        proxy_read_timeout 180s; \
+        proxy_buffering off; \
+    } \
+    location /api/v1/transparency/ { \
+        rewrite ^/api/v1/transparency/(.*)$ /api/$1 break; \
+        proxy_pass http://$pt_backend; \
+        proxy_http_version 1.1; \
+        proxy_set_header Host $host; \
+        proxy_set_header X-Real-IP $remote_addr; \
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; \
+        proxy_set_header X-Forwarded-Proto $scheme; \
+        proxy_read_timeout 180s; \
+        proxy_buffering off; \
+    } \
     location /api/ { \
         proxy_pass http://$backend_host$request_uri; \
         proxy_http_version 1.1; \
@@ -66,7 +98,12 @@ RUN echo 'server { \
         add_header Access-Control-Allow-Methods "GET, POST, OPTIONS"; \
         add_header Access-Control-Allow-Headers "DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range"; \
     } \
-    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg)$ { \
+    location ~* \.(js|css)$ { \
+        expires -1; \
+        add_header Cache-Control "no-cache, no-store, must-revalidate"; \
+        add_header Pragma "no-cache"; \
+    } \
+    location ~* \.(png|jpg|jpeg|gif|ico|svg)$ { \
         expires 1y; \
         add_header Cache-Control "public, immutable"; \
     } \

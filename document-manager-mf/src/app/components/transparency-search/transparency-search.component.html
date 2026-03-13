@@ -70,33 +70,44 @@
                  placeholder="Es. Comune di Milano, ANAC, Ministero della Salute..."
                  [(ngModel)]="searchQuery"
                  (input)="onSearchInput()"
-                 (focus)="onSearchInput()"
-                 (blur)="hideResults()"
                  autocomplete="off">
           <button class="btn btn-search-hero" type="button">
             <i class="bi bi-search"></i>
           </button>
         </div>
-        <!-- Search Results Dropdown -->
-        <div class="search-dropdown" *ngIf="showResults || searching">
-          <div *ngIf="searching" class="search-item text-muted">
-            <div class="spinner-border spinner-border-sm me-2"></div> Ricerca in corso…
-          </div>
-          <div class="search-item" *ngFor="let pa of searchResults" (mousedown)="selectPA(pa)">
-            <div class="search-item-title">{{ pa.name }}</div>
-            <div class="search-item-meta">
-              <span class="badge bg-primary">{{ pa.code }}</span>
-              <span *ngIf="pa.type" class="badge bg-light text-dark border ms-1">{{ pa.type }}</span>
-              <span *ngIf="pa.region" class="text-muted ms-2 small">{{ pa.region }}</span>
-              <span *ngIf="pa.city" class="text-muted ms-1 small">
-                <i class="bi bi-geo-alt"></i> {{ pa.city }}
-                <span *ngIf="pa.province">({{ pa.province }})</span>
+      </div>
+
+      <!-- PA List (visible when searching) -->
+      <div class="pa-list-panel" *ngIf="searching || searchResults.length > 0 || (searchQuery.length >= 2 && !searching)">
+        <!-- Count info -->
+        <div *ngIf="searchResults.length > 0 && !searching" class="pa-list-info">
+          <i class="bi bi-building me-1 text-primary"></i>
+          <strong>{{ searchResults.length }}</strong> amministrazioni trovate per "<em>{{ searchQuery }}</em>"
+        </div>
+        <!-- No results -->
+        <div *ngIf="!searching && searchResults.length === 0 && searchQuery.length >= 2" class="pa-list-info text-muted">
+          <i class="bi bi-exclamation-circle me-1"></i> Nessun risultato per "{{ searchQuery }}"
+        </div>
+        <!-- Searching spinner -->
+        <div *ngIf="searching" class="pa-list-info">
+          <div class="spinner-border spinner-border-sm me-2 text-secondary"></div>
+          <span class="text-muted">Ricerca in corso...</span>
+        </div>
+        <!-- Items -->
+        <div class="pa-list-scroll">
+          <div class="pa-list-item" *ngFor="let pa of getDisplayResults()" (click)="selectPA(pa)">
+            <div class="pa-list-name">{{ pa.name }}</div>
+            <div class="pa-list-meta">
+              <span *ngIf="pa.code" class="badge bg-primary me-1">{{ pa.code }}</span>
+              <span *ngIf="pa.type" class="badge bg-light text-dark border me-1">{{ pa.type }}</span>
+              <span *ngIf="pa.city" class="text-muted small">
+                <i class="bi bi-geo-alt"></i> {{ pa.city }}<span *ngIf="pa.province"> ({{ pa.province }})</span>
               </span>
             </div>
           </div>
-          <div *ngIf="searchResults.length === 0 && !searching && searchQuery.length >= 2" class="search-item text-muted">
-            Nessun risultato
-          </div>
+        </div>
+        <div *ngIf="hasMoreResults" class="pa-list-info text-muted small">
+          <i class="bi bi-info-circle me-1"></i> Mostrate le prime 100 PA. Affina la ricerca per trovarne di specifiche.
         </div>
       </div>
 

@@ -1,0 +1,181 @@
+<div class="media-intelligence-container">
+  
+  <!-- Header -->
+  <div class="header">
+    <div class="title-group">
+      <h2>📰 Media Intelligence</h2>
+      <span *ngIf="selectedAdministrationName" class="pa-name">
+        {{ selectedAdministrationName }}
+      </span>
+    </div>
+    
+    <div class="controls">
+      <mat-form-field appearance="outline">
+        <mat-label>Periodo</mat-label>
+        <mat-select [(ngModel)]="timespan" (selectionChange)="onTimespanChange()">
+          <mat-option value="30">Ultimi 30 giorni</mat-option>
+          <mat-option value="60">Ultimi 60 giorni</mat-option>
+          <mat-option value="90">Ultimi 90 giorni</mat-option>
+          <mat-option value="180">Ultimi 6 mesi</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-box">
+    <mat-icon>error</mat-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-box">
+    <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
+    <p>Caricamento dati di media intelligence...</p>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading && !error && (timelineData || sentimentData || predictionData)" class="content-grid">
+
+    <!-- 1. Predicted Corruption Index Badge -->
+    <div class="section prediction-badge" *ngIf="predictionData">
+      <div class="badge-content">
+        <div class="ci-circle" [style.background-color]="getRiskColor(predictionData.predicted_ci)">
+          <div class="ci-value">
+            {{ (predictionData.predicted_ci * 100).toFixed(0) }}<span class="percent">%</span>
+          </div>
+          <div class="ci-label">Indice di Corruzione</div>
+        </div>
+        <div class="badge-details">
+          <div class="risk-level" [style.color]="getRiskColor(predictionData.predicted_ci)">
+            Rischio: {{ getRiskLevel(predictionData.predicted_ci) }}
+          </div>
+          <p class="interpretation">{{ predictionData.interpretation }}</p>
+          <p class="warning" *ngIf="predictionData.warning">
+            <mat-icon>warning</mat-icon> {{ predictionData.warning }}
+          </p>
+          <div class="confidence">
+            <small>Affidabilità modello: {{ (predictionData.confidence * 100).toFixed(1) }}%</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Timeline Chart -->
+    <div class="section timeline-section" *ngIf="timelineData">
+      <h3><mat-icon>trending_up</mat-icon> Timeline - Copertura nei Media</h3>
+      <p class="section-description">
+        Volume e sentiment medio dei contenuti giornalistici che menzonano questa PA negli ultimi {{ timespan }} giorni
+      </p>
+      <div class="chart-container">
+        <canvas #timelineCanvas></canvas>
+      </div>
+      <div class="stats-row">
+        <div class="stat">
+          <span class="label">Articoli totali</span>
+          <span class="value">{{ timelineData.total_articles }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Sentiment Distribution -->
+    <div class="section sentiment-section" *ngIf="sentimentData">
+      <h3><mat-icon>emoji_emotions</mat-icon> Distribuzione Sentiment</h3>
+      <p class="section-description">
+        Tone medio: <strong [ngClass]="sentimentData.avg_tone > 0 ? 'positive' : 'negative'">
+          {{ sentimentData.avg_tone.toFixed(1) }}
+        </strong>
+        | Trend: {{ sentimentData.coverage_trend }}
+      </p>
+      
+      <div class="tone-distribution">
+        <div class="tone-item" *ngFor="let item of sentimentData.tone_distribution | keyvalue">
+          <div class="tone-bar">
+            <label>{{ item.key }}</label>
+            <div class="bar-bg">
+              <div class="bar-fill" 
+                   [style.width.%]="item.value" 
+                   [ngClass]="item.key.includes('Positive') || item.key.includes('Neutral') ? 'fill-positive' : 'fill-negative'">
+              </div>
+            </div>
+            <span class="count">{{ item.value }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="themes-keywords">
+        <div class="group">
+          <h4>Temi principali</h4>
+          <div class="tags">
+            <span class="tag theme-tag" *ngFor="let theme of sentimentData.top_themes">
+              <mat-icon>label</mat-icon> {{ theme }}
+            </span>
+          </div>
+        </div>
+
+        <div class="group">
+          <h4>Parole chiave a rischio</h4>
+          <div class="tags">
+            <span class="tag keyword-tag" *ngFor="let keyword of sentimentData.top_keywords">
+              <mat-icon>warning</mat-icon> {{ keyword }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Recent Articles Feed -->
+    <div class="section articles-section" *ngIf="articles.length > 0">
+      <h3><mat-icon>article</mat-icon> Articoli Recenti - Parole Chiave a Rischio</h3>
+      <p class="section-description">
+        Selezione di articoli che menzonano questa PA con parole chiave legate a corruzione, frodi, appalti irregolari
+      </p>
+
+      <div class="articles-list">
+        <div class="article-card" *ngFor="let article of articles">
+          <div class="article-header">
+            <a [href]="article.url" target="_blank" class="article-title">
+              <strong>{{ article.title }}</strong>
+              <mat-icon class="external-icon">open_in_new</mat-icon>
+            </a>
+          </div>
+
+          <div class="article-meta">
+            <span class="source">
+              <mat-icon>source</mat-icon> {{ article.source_domain }}
+            </span>
+            <span class="date">
+              <mat-icon>calendar_today</mat-icon> 
+              {{ article.date | date:'dd/MM/yyyy' }}
+            </span>
+            <span class="language">{{ article.language }}</span>
+          </div>
+
+          <div class="article-sentiment">
+            <span class="tone-badge" [ngClass]="article.tone > 0 ? 'positive' : 'negative'">
+              Tone: {{ article.tone.toFixed(0) }}
+            </span>
+          </div>
+
+          <div class="article-tags" *ngIf="article.keywords.length > 0">
+            <span class="keyword-tag" *ngFor="let kw of article.keywords">{{ kw }}</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="articles-note" *ngIf="articles.length > 0">
+        <mat-icon>info</mat-icon>
+        Mostrando {{ articles.length }} tra gli articoli più rilevanti. 
+        <a href="#" (click)="$event.preventDefault()">Vedi tutti →</a>
+      </p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!timelineData && !sentimentData && !articles.length && !loading" class="empty-state">
+      <mat-icon>article</mat-icon>
+      <p>Nessun dato di media intelligence disponibile per questa PA</p>
+    </div>
+
+  </div>
+
+</div>

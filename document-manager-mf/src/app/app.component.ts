@@ -12,8 +12,8 @@ import { CONSTANTS } from './shared/constants';
             <img src="assets/img/anac-logo.png" alt="ANAC - Autorità Nazionale Anticorruzione" class="tspl-brand-logo">
             <span class="tspl-brand-divider"></span>
             <div>
-              <div class="tspl-brand__title">Document Manager</div>
-              <div class="tspl-brand__subtitle">Gestione documentale e Trasparenza</div>
+              <div class="tspl-brand__title">PA Monitor</div>
+              <div class="tspl-brand__subtitle">Sentiment e Indicatori</div>
             </div>
           </a>
           <div class="tspl-header__actions">
@@ -40,29 +40,27 @@ import { CONSTANTS } from './shared/constants';
           </a>
           <a class="tspl-nav-link"
              routerLink="/rag-chat"
-             routerLinkActive="active">
-            <i class="fas fa-robot"></i>
+             routerLinkActive="active"
+             [routerLinkActiveOptions]="{exact: false}">
             RAG Chat
           </a>
-          <a class="tspl-nav-link"
-             routerLink="/analysis"
-             routerLinkActive="active">
+           <span class="tspl-nav-link disabled"
+             aria-disabled="true"
+             title="Funzionalità temporaneamente disattivata">
             <i class="fas fa-chart-line"></i>
             Analisi
-          </a>
+           </span>
           <a class="tspl-nav-link"
-             [routerLink]="['/', CONSTANTS.PATH_HOME]"
+             routerLink="/indicatori-rischio"
              routerLinkActive="active"
              [routerLinkActiveOptions]="{exact: false}">
-            <i class="fas fa-folder-open"></i>
-            Documenti
+            Indicatori Rischio
           </a>
           <a class="tspl-nav-link"
-             routerLink="/external-documents"
+             routerLink="/news-monitoring"
              routerLinkActive="active"
              [routerLinkActiveOptions]="{exact: false}">
-            <i class="fas fa-database"></i>
-            Ricerca ES
+            Monitoraggio Mediatico
           </a>
         </div>
       </nav>
@@ -73,9 +71,9 @@ import { CONSTANTS } from './shared/constants';
       </main>
     </div>
   `,
-    styles: []
+    styles: [`.tspl-nav-link.disabled{opacity:.5;cursor:not-allowed;pointer-events:none;filter:grayscale(30%)}`]
 })
-export class AppComponent {
-    title = 'Document Manager';
+  export class AppComponent {
+    title = 'PA Monitor';
     CONSTANTS = CONSTANTS;
 }

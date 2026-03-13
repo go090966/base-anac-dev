@@ -19,9 +19,12 @@ export class ErrorInterceptor implements HttpInterceptor {
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         return next.handle(request).pipe(
             catchError((error: HttpErrorResponse) => {
-                // Let transparency API errors pass through unmodified
+                // Let external API errors pass through unmodified
                 // so component-level handlers can read the original error body
-                if (request.url.includes('/transparency/')) {
+                if (request.url.includes('/transparency/') ||
+                    request.url.includes(':18081') ||
+                    request.url.includes(':18082') ||
+                    request.url.includes(':9003')) {
                     return throwError(() => error);
                 }
 

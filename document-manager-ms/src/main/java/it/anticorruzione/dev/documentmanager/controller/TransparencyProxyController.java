@@ -38,6 +38,12 @@ public class TransparencyProxyController {
     @Value("${transparency.service.url:http://localhost:18081}")
     private String transparencyServiceUrl;
 
+    @Value("${transparency.proxy.read-timeout-ms:600000}")
+    private int proxyReadTimeoutMs;
+
+    @Value("${elysia.service.url:http://elysia-dev:8000}")
+    private String elysiaServiceUrl;
+
     private RestTemplate restTemplate;
     /** Dedicated RestTemplate for SSE/stream endpoints with 5-min read timeout */
     private RestTemplate streamRestTemplate;
@@ -46,7 +52,7 @@ public class TransparencyProxyController {
     public void init() {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(15_000);   // 15s connection timeout
-        factory.setReadTimeout(180_000);     // 3min read timeout (LLM extraction can be slow)
+        factory.setReadTimeout(proxyReadTimeoutMs);
         this.restTemplate = new RestTemplate(factory);
 
         SimpleClientHttpRequestFactory streamFactory = new SimpleClientHttpRequestFactory();
@@ -333,5 +339,49 @@ public class TransparencyProxyController {
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                     .body("{\"error\":\"Service unavailable: " + e.getMessage() + "\"}");
         }
+    }
+
+    // ── Elysia Risk Indicators API ────────────────────────────────
+
+    @GetMapping("/risk/health")
+    public ResponseEntity<?> getRiskHealth() {
+        String url = elysiaServiceUrl + "/api/risk/health";
+        return proxy(url, HttpMethod.GET, null);
+    }
+
+    @GetMapping("/risk/stats")
+    public ResponseEntity<?> getRiskStats(HttpServletRequest request) {
+        String queryString = request.getQueryString();
+        String url = elysiaServiceUrl + "/api/risk/stats" + (queryString != null ? "?" + queryString : "");
+        return proxy(url, HttpMethod.GET, null);
+    }
+
+    @GetMapping("/risk/awards")
+    public ResponseEntity<?> getRiskAwards(HttpServletRequest request) {
+        // Forward all query parameters
+        String queryString = request.getQueryString();
+        String url = elysiaServiceUrl + "/api/risk/awards" + (queryString != null ? "?" + queryString : "");
+        return proxy(url, HttpMethod.GET, null);
+    }
+
+    @GetMapping("/risk/contractors")
+    public ResponseEntity<?> getRiskContractors(HttpServletRequest request) {
+        String queryString = request.getQueryString();
+        String url = elysiaServiceUrl + "/api/risk/contractors" + (queryString != null ? "?" + queryString : "");
+        return proxy(url, HttpMethod.GET, null);
+    }
+
+    @GetMapping("/risk/authorities")
+    public ResponseEntity<?> getRiskAuthorities(HttpServletRequest request) {
+        String queryString = request.getQueryString();
+        String url = elysiaServiceUrl + "/api/risk/authorities" + (queryString != null ? "?" + queryString : "");
+        return proxy(url, HttpMethod.GET, null);
+    }
+
+    @GetMapping("/risk/regions")
+    public ResponseEntity<?> getRiskRegions(HttpServletRequest request) {
+        String queryString = request.getQueryString();
+        String url = elysiaServiceUrl + "/api/risk/regions" + (queryString != null ? "?" + queryString : "");
+        return proxy(url, HttpMethod.GET, null);
     }
 }

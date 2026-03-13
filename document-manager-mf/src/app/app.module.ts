@@ -28,6 +28,10 @@ import { TransparencySearchComponent } from './components/transparency-search/tr
 import { TransparencyStructureComponent } from './components/transparency-structure/transparency-structure.component';
 import { RagChatComponent } from './components/rag-chat/rag-chat.component';
 import { AnalysisComponent } from './components/analysis/analysis.component';
+import { RiskIndicatorsComponent } from './components/risk-indicators/risk-indicators.component';
+
+// GDELT News Intelligence
+import { GdeltNewsMonitoringComponent } from './components/gdelt-news-monitoring/gdelt-news-monitoring.component';
 
 registerLocaleData(localeIt, 'it');
 
@@ -50,7 +54,10 @@ export function HttpLoaderFactory(http: HttpClient) {
         TransparencySearchComponent,
         TransparencyStructureComponent,
         RagChatComponent,
-        AnalysisComponent
+        AnalysisComponent,
+        RiskIndicatorsComponent,
+        // GDELT News Intelligence
+        GdeltNewsMonitoringComponent
     ],
     imports: [
         BrowserModule,

@@ -100,9 +100,9 @@ export class TransparencyService {
 
     /* ── Amministrazioni / IPA ───────────────────────── */
 
-    searchAdministrations(query: string): Observable<Administration[]> {
+    searchAdministrations(query: string, limit = 50): Observable<Administration[]> {
         return this.http.get<any>(
-            `${this.baseUrl}/administrations?q=${encodeURIComponent(query)}`
+            `${this.baseUrl}/administrations?q=${encodeURIComponent(query)}&limit=${limit}`
         ).pipe(
             timeout(15000),
             map(res => Array.isArray(res) ? res : (res?.data || []))
@@ -118,8 +118,19 @@ export class TransparencyService {
         );
     }
 
-    getPAList(): Observable<any[]> {
-        return this.http.get<any[]>(`${this.baseUrl}/pas`);
+    getPAList(): Observable<Administration[]> {
+        return this.http.get<any[]>(`${this.baseUrl}/pas`).pipe(
+            map(items => (items || []).map(item => ({
+                code: item.code || item.id || '',
+                name: item.name || '',
+                type: item.type || '',
+                region: item.region || '',
+                city: item.city || '',
+                province: item.province || '',
+                transparency_url: item.transparency_url || '',
+                cf: item.cf || ''
+            } as Administration)))
+        );
     }
 
     /* ── Transparency URL discovery ──────────────────── */

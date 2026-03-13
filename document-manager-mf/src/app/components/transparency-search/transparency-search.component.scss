@@ -125,18 +125,44 @@
   &:hover { background: #E3F2FD; color: #0D47A1; }
 }
 
-.search-dropdown {
-  position: absolute;
-  top: 100%; left: 0; right: 0;
+/* ── PA list panel (always visible, replaces dropdown) ── */
+.pa-list-panel {
+  max-width: 600px;
+  margin: 1rem auto 0;
   background: #fff;
-  border-radius: 0 0 .5rem .5rem;
-  box-shadow: 0 8px 24px rgba(0,0,0,.18);
-  max-height: 300px;
-  overflow-y: auto;
-  z-index: 1000;
+  border-radius: .5rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,.15);
+  overflow: hidden;
   text-align: left;
 }
 
+.pa-list-info {
+  padding: .6rem 1rem;
+  background: #F8FAFF;
+  border-bottom: 1px solid #e8eef8;
+  font-size: .85rem;
+  display: flex;
+  align-items: center;
+}
+
+.pa-list-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.pa-list-item {
+  padding: .6rem 1rem;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f4ff;
+  transition: background .12s;
+  &:hover { background: #EEF4FF; }
+  &:last-child { border-bottom: none; }
+}
+
+.pa-list-name { font-weight: 600; font-size: .9rem; color: #1a1a2e; }
+.pa-list-meta { font-size: .78rem; margin-top: .15rem; }
+
+/* Kept for backwards compat */
 .search-item {
   padding: .65rem 1rem;
   cursor: pointer;
@@ -144,7 +170,6 @@
   &:hover { background: #f5f8ff; }
   &:last-child { border-bottom: none; }
 }
-
 .search-item-title { font-weight: 600; font-size: .95rem; color: #333; }
 .search-item-meta { font-size: .8rem; margin-top: .15rem; }
 

@@ -1,0 +1,14 @@
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.env
+.git
+.gitignore
+.DS_Store
+.vscode
+*.log
+venv/
+env/
+*.db
+*.duckdb

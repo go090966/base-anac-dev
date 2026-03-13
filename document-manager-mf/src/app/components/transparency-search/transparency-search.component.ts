@@ -10,6 +10,7 @@ import {
     TreeFile,
     FeatureFlags
 } from '../../services/transparency.service';
+import { AdministrationStateService } from '../../services/administration-state.service';
 
 declare var L: any;
 
@@ -27,8 +28,10 @@ export class TransparencySearchComponent implements OnInit, OnDestroy, AfterView
     /* ── Search ────────────────────────────────────── */
     searchQuery = '';
     searchResults: Administration[] = [];
+    allPAs: Administration[] = [];
     showResults = false;
     searching = false;
+    loadingPAs = false;
 
     /* ── Selected PA ───────────────────────────────── */
     selectedPA: Administration | null = null;
@@ -139,7 +142,8 @@ export class TransparencySearchComponent implements OnInit, OnDestroy, AfterView
     constructor(
         private transparencyService: TransparencyService,
         private router: Router,
-        private sanitizer: DomSanitizer
+        private sanitizer: DomSanitizer,
+        private administrationStateService: AdministrationStateService
     ) { }
 
     /* ══════════════════════════════════════════════════
@@ -155,13 +159,19 @@ export class TransparencySearchComponent implements OnInit, OnDestroy, AfterView
         });
 
         this.searchSubject.pipe(
-            debounceTime(250),
+            debounceTime(300),
             distinctUntilChanged(),
             takeUntil(this.destroy$),
             switchMap(q => {
-                if (!q || q.length < 2) { return of([]); }
+                if (!q || q.length < 2) {
+                    this.searchResults = [];
+                    this.showResults = false;
+                    this.searching = false;
+                    return of([]);
+                }
                 this.searching = true;
-                return this.transparencyService.searchAdministrations(q).pipe(
+                this.showResults = true;
+                return this.transparencyService.searchAdministrations(q, 50).pipe(
                     catchError(() => of([]))
                 );
             })
@@ -235,6 +245,21 @@ export class TransparencySearchComponent implements OnInit, OnDestroy, AfterView
     }
 
     selectPA(pa: Administration): void {
+        // If pa came from /api/pas it has no cf/city/etc. — enrich it first
+        if (!pa.cf) {
+            this.transparencyService.searchAdministrations(pa.name).pipe(
+                catchError(() => of([]))
+            ).subscribe(results => {
+                const match = results.find(r =>
+                    r.code === pa.code || r.name.toLowerCase() === pa.name.toLowerCase()
+                );
+                const enriched: Administration = match ? { ...pa, ...match } : pa;
+                this.administrationStateService.setAdministration(enriched);
+                this.selectedPA = enriched;
+            });
+        } else {
+            this.administrationStateService.setAdministration(pa);
+        }
         this.selectedPA = pa;
         this.paCode = pa.code;
         this.searchQuery = pa.name;
@@ -271,6 +296,7 @@ export class TransparencySearchComponent implements OnInit, OnDestroy, AfterView
     }
 
     clearSearch(): void {
+        this.administrationStateService.clearSelection();
         this.searchQuery = '';
         this.selectedPA = null;
         this.paCode = '';
@@ -287,10 +313,27 @@ export class TransparencySearchComponent implements OnInit, OnDestroy, AfterView
         this.treeUpdated = false;
         this.showIncongruence = false;
         if (this.map) { this.map.remove(); this.map = null; }
+        // Reset search — user must type again to search
+        this.searchQuery = '';
+        this.searchResults = [];
+        this.showResults = false;
     }
 
     hideResults(): void {
+        // Don't hide results if showing initial full list (empty query, no selected PA)
+        if (!this.searchQuery && !this.selectedPA && this.searchResults.length > 0) {
+            return;
+        }
         setTimeout(() => this.showResults = false, 200);
+    }
+
+    getDisplayResults(): Administration[] {
+        const MAX_DISPLAY = 100;
+        return this.searchResults.slice(0, MAX_DISPLAY);
+    }
+
+    get hasMoreResults(): boolean {
+        return this.searchResults.length > 100;
     }
 
     /* ══════════════════════════════════════════════════

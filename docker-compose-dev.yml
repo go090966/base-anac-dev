@@ -1,0 +1,456 @@
+services:
+  # ═══════════════════════════════════════════════════
+  # INFRASTRUTTURA / INFRA
+  # ═══════════════════════════════════════════════════
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis-dev
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
+    volumes:
+      - redis_data_dev:/data
+    networks:
+      - backend-dev
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama-dev
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+    volumes:
+      - ollama_data_dev:/root/.ollama
+    networks:
+      - backend-dev
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    container_name: document-manager-elasticsearch-dev
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - xpack.security.transport.ssl.enabled=false
+      - ingest.geoip.downloader.enabled=false
+      - http.compression=false
+      - http.cors.enabled=true
+      - http.cors.allow-origin="*"
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "29201:9200"
+    volumes:
+      - es_data_dev:/usr/share/elasticsearch/data
+    networks:
+      - document-manager-network-dev
+      - backend-dev
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  document-manager-db:
+    image: postgres:15-alpine
+    container_name: document-manager-db-dev
+    environment:
+      - POSTGRES_DB=documentdb
+      - POSTGRES_USER=sa
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5434:5432"
+    networks:
+      - document-manager-network-dev
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sa -d documentdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - documentdb_data_dev:/var/lib/postgresql/data
+
+  document-manager-ms:
+    build:
+      context: ./document-manager-ms
+      dockerfile: Dockerfile
+    container_name: document-manager-ms-dev
+    ports:
+      - "8082:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SERVER_PORT=8081
+      - ELASTICSEARCH_URIS=http://document-manager-elasticsearch-dev:9200
+      - POSTGRES_HOST=document-manager-db-dev
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=documentdb
+      - POSTGRES_USER=sa
+      - POSTGRES_PASSWORD=password
+      - TRANSPARENCY_SERVICE_URL=http://pt-scraper-bfs-dev:8080
+      - TRANSPARENCY_PROXY_READ_TIMEOUT_MS=600000
+      - SPRING_MVC_ASYNC_REQUEST_TIMEOUT=300000
+    networks:
+      - document-manager-network-dev
+      - backend-dev
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      document-manager-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ═══════════════════════════════════════════════════
+  # TRANSPARENCY SERVICES
+  # ═══════════════════════════════════════════════════
+
+  llm-gateway:
+    build:
+      context: ./pt-transparency-app/llm-gateway
+      dockerfile: Dockerfile
+    container_name: llm-gateway-dev
+    environment:
+      OLLAMA_API_BASE_URL: http://ollama-dev:11434/v1
+      OLLAMA_CHAT_MODEL: llama3.2:latest
+      GROQ_API_BASE_URL: https://api.groq.com/openai/v1
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_FALLBACK_MODEL: llama-3.3-70b-versatile
+      ROUTER_PREFER_GROQ: "true"
+      ROUTER_FORCE_OLLAMA: "false"
+      ROUTER_SKIP_SENSITIVE_CHECK: "true"
+      ROUTER_OLLAMA_TIMEOUT_SEC: "240"
+    networks:
+      backend-dev:
+        aliases:
+          - internal-llm-gateway-dev
+    depends_on:
+      ollama:
+        condition: service_started
+
+  crawl4ai:
+    image: unclecode/crawl4ai:latest
+    container_name: crawl4ai-dev
+    environment:
+      SECRET_KEY: change-me-in-prod
+      PYTHONUNBUFFERED: "1"
+    ports:
+      - "11236:11235"
+    shm_size: "1gb"
+    volumes:
+      - ./data/crawled-dev:/data
+    networks:
+      - backend-dev
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:11235/health', timeout=5).read(); sys.exit(0)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  tree-service:
+    build:
+      context: ./pt-transparency-app/tree-service
+      dockerfile: Dockerfile
+    container_name: tree-service-dev
+    environment:
+      CRAWL4AI_BASE_URL: http://crawl4ai-dev:11235
+      ELASTICSEARCH_URL: http://document-manager-elasticsearch-dev:9200
+      REDIS_URL: redis://redis-dev:6379/0
+      TREE_ES_INDEX: transparency-tree-dev
+      TREE_AUTH_ENABLED: "false"
+      TREE_TREEVIEW_SCHEMA: tabella1
+    ports:
+      - "8003:8002"
+    networks:
+      - backend-dev
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      crawl4ai:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=5).read(); sys.exit(0)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  rag-service:
+    build:
+      context: ./pt-transparency-app/rag-service
+      dockerfile: Dockerfile
+    container_name: rag-service-dev
+    environment:
+      PORT: 8090
+      ELASTICSEARCH_URL: http://document-manager-elasticsearch-dev:9200
+      RAG_SERVICE_TOKEN: internal
+      RAG_AUTH_ENABLED: "true"
+      GROQ_API_BASE_URL: http://internal-llm-gateway-dev:8088/v1
+      GROQ_TIMEOUT_SEC: "240"
+      EMBEDDINGS_API_BASE_URL: http://ollama-dev:11434/v1
+      EMBEDDINGS_API_KEY: local
+      EMBEDDINGS_MODEL: nomic-embed-text
+      RAG_EMBEDDINGS_ENABLED: "false"  # rimuovere dopo pull nomic-embed-text completato
+    ports:
+      - "8091:8090"
+    networks:
+      - backend-dev
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+      llm-gateway:
+        condition: service_started
+
+  pt-scraper-bfs:
+    build:
+      context: ./pt-transparency-app/pt-scraper-bfs
+      dockerfile: Dockerfile
+    container_name: pt-scraper-bfs-dev
+    environment:
+      PORT: 8080
+      TREE_SERVICE_URL: http://tree-service-dev:8002
+      TREE_SERVICE_TOKEN: internal
+      ELASTICSEARCH_URL: http://document-manager-elasticsearch-dev:9200
+      REDIS_URL: redis://redis-dev:6379/0
+      RAG_SERVICE_URL: http://rag-service-dev:8090
+      RAG_SERVICE_TOKEN: internal
+      RAG_AUTH_ENABLED: "true"
+      IPA_SYNC_ON_START: "true"
+      TREE_CRAWL_TIMEOUT_SEC: "600"
+      TREEVIEW_SCHEMA: tabella1
+      GROQ_API_BASE_URL: http://internal-llm-gateway-dev:8088/v1
+      GROQ_TIMEOUT_SEC: "240"
+      PUBLISHING_SCHEMAS_DIR: /publishing-schemas
+    ports:
+      - "18082:8080"
+    volumes:
+      - "./pt-transparency-app/pt-scraper-bfs/schemi di pubblicazione:/publishing-schemas:ro"
+    networks:
+      - backend-dev
+      - document-manager-network-dev
+    depends_on:
+      tree-service:
+        condition: service_healthy
+      rag-service:
+        condition: service_started
+      llm-gateway:
+        condition: service_started
+
+  document-manager-mf:
+    build:
+      context: ./document-manager-mf
+      dockerfile: Dockerfile
+    container_name: document-manager-mf-dev
+    ports:
+      - "4217:8080"
+    depends_on:
+      - document-manager-ms
+    networks:
+      - document-manager-network-dev
+
+  weaviate:
+    image: cr.weaviate.io/semitechnologies/weaviate:1.35.6
+    container_name: weaviate-dev
+    command:
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8080"
+      - --scheme
+      - http
+    ports:
+      - "8089:8080"
+      - "50051:50051"
+    volumes:
+      - weaviate_data_dev:/var/lib/weaviate
+    networks:
+      - backend-dev
+    environment:
+      QUERY_DEFAULTS_LIMIT: "25"
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: "/var/lib/weaviate"
+      CLUSTER_HOSTNAME: "node1"
+      ENABLE_MODULES: "text2vec-openai,text2vec-weaviate,text2vec-transformers"
+      DEFAULT_VECTORIZER_MODULE: "none"
+      TRANSFORMERS_INFERENCE_API: "http://t2v-transformers-dev:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/v1/.well-known/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  t2v-transformers-dev:
+    image: cr.weaviate.io/semitechnologies/transformers-inference:sentence-transformers-multi-qa-MiniLM-L6-cos-v1
+    container_name: t2v-transformers-dev
+    networks:
+      - backend-dev
+    restart: on-failure
+
+  elysia:
+    build:
+      context: ./elysia
+      dockerfile: Dockerfile
+    container_name: elysia-dev
+    environment:
+      # FastAPI
+      CORS_ORIGINS: "http://localhost:3000,http://localhost:4200,http://localhost:4216,http://localhost:8000,http://127.0.0.1:8000,http://localhost:4217,http://localhost:8082"
+      # Weaviate
+      WCD_URL: "http://weaviate-dev:8080"
+      WEAVIATE_IS_LOCAL: "true"
+      LOCAL_WEAVIATE_PORT: "8080"
+      LOCAL_WEAVIATE_GRPC_PORT: "50051"
+      # LLM Configuration (default: Groq)
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      # Elysia Feature Flags
+      ELYANAC_SIANTR_ENABLED: "false"
+    ports:
+      - "9002:8000"
+    volumes:
+      - ./elysia/data:/app/data
+    networks:
+      - backend-dev
+      - document-manager-network-dev
+    depends_on:
+      weaviate:
+        condition: service_started
+      t2v-transformers-dev:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5).read(); sys.exit(0)"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  # ═══════════════════════════════════════════════════
+  # NEWS INTELLIGENCE & CORRUPTION PREDICTION
+  # ═══════════════════════════════════════════════════
+  gdelt-news-analyzer:
+    build:
+      context: ./gdelt-news-analyzer
+      dockerfile: Dockerfile
+    container_name: gdelt-news-analyzer-dev
+    environment:
+      - LOG_LEVEL=INFO
+      - GDELT_API_BASE=https://api.gdeltproject.org/api/v2/doc/doc
+      - GDELT_TIMEOUT=30
+      - REDIS_URL=redis://redis-dev:6379/1
+      - REDIS_CACHE_TTL=3600
+      - REDIS_PUBLICATION_TTL=86400
+      - REDIS_FALLBACK_ENABLED=true
+      - NEWSDATA_API_KEY=${NEWSDATA_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - CACHE_DISABLED=1
+    ports:
+      - "9003:9001"
+    volumes:
+      - ./gdelt-news-analyzer/data:/app/data
+    networks:
+      - backend-dev
+      - document-manager-network-dev
+    depends_on:
+      redis:
+        condition: service_healthy
+      document-manager-ms:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:9001/api/news/health', timeout=5).read(); sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ═══════════════════════════════════════════════════
+  # NEWS CRAWLER — Crawl4AI-based targeted scraping
+  # ═══════════════════════════════════════════════════
+  news-crawler-ms:
+    build:
+      context: ./news-crawler-ms
+      dockerfile: Dockerfile
+    container_name: news-crawler-ms-dev
+    environment:
+      CRAWL4AI_BASE_URL: http://crawl4ai-dev:11235
+      REDIS_URL: redis://redis-dev:6379/3
+      LOG_LEVEL: INFO
+    ports:
+      - "9004:9001"
+    networks:
+      - backend-dev
+    depends_on:
+      redis:
+        condition: service_healthy
+      crawl4ai:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:9001/api/news-crawler/health', timeout=5).read(); sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # ═══════════════════════════════════════════════════
+  # NER SERVICE — SpaCy it_core_news_lg NER engine
+  # ═══════════════════════════════════════════════════
+  ner-service-ms:
+    build:
+      context: ./ner-service-ms
+      dockerfile: Dockerfile
+    container_name: ner-service-ms-dev
+    environment:
+      REDIS_URL: redis://redis-dev:6379/4
+      LOG_LEVEL: INFO
+    ports:
+      - "9005:9001"
+    networks:
+      - backend-dev
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:9001/api/ner/health', timeout=5).read(); sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+networks:
+  document-manager-network-dev:
+    driver: bridge
+  backend-dev:
+    driver: bridge
+
+volumes:
+  documentdb_data_dev:
+  redis_data_dev:
+  ollama_data_dev:
+  es_data_dev:
+  weaviate_data_dev:

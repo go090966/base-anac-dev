@@ -11,8 +11,16 @@ import { TransparencySearchComponent } from './components/transparency-search/tr
 import { TransparencyStructureComponent } from './components/transparency-structure/transparency-structure.component';
 import { RagChatComponent } from './components/rag-chat/rag-chat.component';
 import { AnalysisComponent } from './components/analysis/analysis.component';
+import { RiskIndicatorsComponent } from './components/risk-indicators/risk-indicators.component';
+import { GdeltNewsMonitoringComponent } from './components/gdelt-news-monitoring/gdelt-news-monitoring.component';
 
 const routes: Routes = [
+    /* ── GDELT News Intelligence ── */
+    {
+        path: 'news-monitoring',
+        component: GdeltNewsMonitoringComponent,
+        data: { breadcrumb: 'Monitoraggio Mediatico' }
+    },
     /* ── Trasparenza PA (integrazione pt-scraper-bfs) ── */
     {
         path: 'transparency',
@@ -70,6 +78,12 @@ const routes: Routes = [
         path: 'external-documents/:id/edit',
         component: ExternalDocumentEditComponent,
         data: { breadcrumb: 'Modifica Documento Esterno' }
+    },
+    /* ── Indicatori di rischio (Elysia) ── */
+    {
+        path: 'indicatori-rischio',
+        component: RiskIndicatorsComponent,
+        data: { breadcrumb: 'Indicatori di Rischio' }
     },
     /* ── Default: landing page è Trasparenza ── */
     {

@@ -3,7 +3,7 @@ export enum CONSTANTS {
     PATH_HOME = 'documenti',
     CODE_APP = 'DM',
     MF_KEYNAME = 'MFName',
-    MF_VALUENAME = 'Document Manager',
+    MF_VALUENAME = 'PA Monitor',
 }
 
 export const CATEGORIE = [

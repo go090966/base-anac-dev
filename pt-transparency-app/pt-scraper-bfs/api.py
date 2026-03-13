@@ -1057,7 +1057,17 @@ def _get_meta_str(meta: Any, key: str) -> str:
     return str(v).strip()
 
 def create_app(ipa_service: IPAService, lifespan=None) -> FastAPI:
+    from fastapi.middleware.cors import CORSMiddleware
+
     app = FastAPI(title="PT-Scraper BFS", version="1.0.0", lifespan=lifespan)
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     # Initialize clients
     redis = make_redis()
@@ -1126,7 +1136,7 @@ def create_app(ipa_service: IPAService, lifespan=None) -> FastAPI:
         return {"data": results, "total": len(results)}
 
     @app.get("/api/pas")
-    async def list_pas(limit: int = Query(200, description="Limit results")):
+    async def list_pas(limit: int = Query(50000, description="Limit results")):
         results = ipa_service.search(query="", limit=limit)
         return [{"id": a.code, "name": a.name} for a in results if a and getattr(a, "code", None)]
 
@@ -1180,6 +1190,7 @@ def create_app(ipa_service: IPAService, lifespan=None) -> FastAPI:
         root_url = _normalize_http_url(url or "")
         if not root_url:
             root_url = await _derive_root_url(ipa_service, pa_id)
+        root_url = root_url.rstrip("/")
 
         base_url = _tree_service_base_url()
         headers = _tree_service_headers()
@@ -1187,7 +1198,7 @@ def create_app(ipa_service: IPAService, lifespan=None) -> FastAPI:
         depth_limit = int(os.environ.get("TREEVIEW_DEPTH_LIMIT", "4"))
         throttle_ms = int(os.environ.get("TREEVIEW_THROTTLE_MS", "120"))
         crawl_index = (os.environ.get("TREE_CRAWL_INDEX", "true") or "").strip().lower() not in {"0", "false", "no", "off"}
-        crawl_timeout_sec = int(os.environ.get("TREE_CRAWL_TIMEOUT_SEC", "180"))
+        crawl_timeout_sec = int(os.environ.get("TREE_CRAWL_TIMEOUT_SEC", "600"))
         tree_schema = (schema or os.environ.get("TREEVIEW_SCHEMA", "tabella1") or "").strip().lower()
         if tree_schema not in {"default", "raw", "tabella1"}:
             tree_schema = "tabella1"

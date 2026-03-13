@@ -1,0 +1,590 @@
+<div class="tspl-news-monitoring">
+
+  <!-- ════════ HERO SEARCH (no PA selected) ════════ -->
+  <section class="hero-search" *ngIf="!selectedPA">
+    <div class="hero-inner">
+      <nav class="breadcrumb-nav">
+        <span>Piattaforma Sperimentale</span> / <span>Monitoraggio Mediatico PA</span>
+      </nav>
+      <span class="badge bg-white text-dark border shadow-sm mb-3">
+        <i class="bi bi-newspaper me-1"></i> Analisi Notizie &amp; Rischio
+      </span>
+      <h2 class="hero-title">Monitoraggio Mediatico Amministrazioni</h2>
+      <p class="hero-subtitle">Cerca un'amministrazione per analizzare la copertura mediatica su corruzione, reati e indagini.</p>
+
+      <div class="search-box">
+        <div class="input-group">
+          <input type="search"
+                 class="form-control form-control-lg"
+                 placeholder="Es. Comune di Milano, ANAC, Ministero della Salute..."
+                 [(ngModel)]="searchQuery"
+                 (input)="onSearchInput()"
+                 autocomplete="off">
+          <button class="btn btn-search-hero" type="button">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="pa-list-panel" *ngIf="searching || searchResults.length > 0 || (searchQuery.length >= 2 && !searching)">
+        <div *ngIf="searchResults.length > 0 && !searching" class="pa-list-info">
+          <i class="bi bi-building me-1 text-primary"></i>
+          <strong>{{ searchResults.length }}</strong> amministrazioni trovate per "<em>{{ searchQuery }}</em>"
+        </div>
+        <div *ngIf="!searching && searchResults.length === 0 && searchQuery.length >= 2" class="pa-list-info text-muted">
+          <i class="bi bi-exclamation-circle me-1"></i> Nessun risultato per "{{ searchQuery }}"
+        </div>
+        <div *ngIf="searching" class="pa-list-info">
+          <div class="spinner-border spinner-border-sm me-2 text-secondary"></div>
+          <span class="text-muted">Ricerca in corso...</span>
+        </div>
+        <div class="pa-list-scroll">
+          <div class="pa-list-item" *ngFor="let pa of searchResults.slice(0, 100)" (click)="selectPA(pa)">
+            <div class="pa-list-name">{{ pa.name }}</div>
+            <div class="pa-list-meta">
+              <span *ngIf="pa.code" class="badge bg-primary me-1">{{ pa.code }}</span>
+              <span *ngIf="pa.type" class="badge bg-light text-dark border me-1">{{ pa.type }}</span>
+              <span *ngIf="pa.city" class="text-muted small">
+                <i class="bi bi-geo-alt"></i> {{ pa.city }}<span *ngIf="pa.province"> ({{ pa.province }})</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="searchResults.length > 100" class="pa-list-info text-muted small">
+          <i class="bi bi-info-circle me-1"></i> Mostrate le prime 100 PA. Affina la ricerca.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ MAIN CONTENT (PA selected) ════════ -->
+  <div class="nm-workspace" *ngIf="selectedPA">
+
+    <!-- PA Info Bar -->
+    <div class="nm-pa-bar">
+      <div class="nm-pa-info">
+        <span class="nm-pa-label">Amministrazione selezionata:</span>
+        <strong class="nm-pa-name">{{ selectedPAName || selectedPA }}</strong>
+        <button (click)="selectedPA = ''; selectedPAName = ''; searchQuery = ''" class="btn-change-pa" title="Cambia PA">
+          <i class="bi bi-arrow-left-circle"></i> Cambia
+        </button>
+      </div>
+      <div class="nm-controls">
+        <label class="nm-period-label">Periodo:</label>
+        <select [(ngModel)]="selectedTimespan" (change)="onTimespanChange()" class="nm-select">
+          <option *ngFor="let opt of timespanOptions" [value]="opt.value">{{ opt.label }}</option>
+        </select>
+        <button (click)="openPublishDialog()" class="btn btn-nm-primary">
+          <i class="bi bi-share"></i> Pubblica Analisi
+        </button>
+      </div>
+    </div>
+
+  <!-- Tab Navigation -->
+  <div class="nm-tabs">
+    <button
+      *ngFor="let tab of ['sentiment', 'articles', 'prediction']"
+      (click)="selectTab(tab)"
+      [class.active]="activeTab === tab"
+      class="nm-tab-btn"
+      [disabled]="
+        (tab === 'sentiment' && loadingSentiment) ||
+        (tab === 'articles' && loadingArticles) ||
+        (tab === 'prediction' && loadingRss)
+      ">
+      <span *ngIf="tab === 'sentiment'">Sentiment</span>
+      <span *ngIf="tab === 'articles'">Articoli</span>
+      <span *ngIf="tab === 'prediction'">Estrazione</span>
+      <span *ngIf="
+        (tab === 'sentiment' && loadingSentiment) ||
+        (tab === 'articles' && loadingArticles) ||
+        (tab === 'prediction' && loadingRss)
+      " class="nm-spinner"></span>
+    </button>
+  </div>
+
+
+
+  <!-- CONTENT: Sentiment -->
+  <div *ngIf="activeTab === 'sentiment'" class="nm-tab-content">
+    <div *ngIf="loadingSentiment" class="nm-loading"><div class="spinner-border spinner-border-sm me-2"></div> Caricamento sentiment...</div>
+    <div *ngIf="!loadingSentiment && !sentiment" class="nm-no-data">Nessun dato disponibile</div>
+    <div *ngIf="sentiment && !loadingSentiment" class="sentiment-phase-bar"
+         [class.sph-preliminary]="sentimentPhase === 'preliminary'"
+         [class.sph-refining]="sentimentPhase === 'refining'"
+         [class.sph-complete]="sentimentPhase === 'complete'">
+      <span *ngIf="sentimentPhase === 'complete'" class="sph-icon">✅</span>
+      <span *ngIf="sentimentPhase === 'refining'" class="sph-icon">
+        <div class="spinner-border spinner-border-sm" style="width:.85rem;height:.85rem"></div>
+      </span>
+      <span *ngIf="sentimentPhase === 'preliminary'" class="sph-icon">⚡</span>
+      <span class="sph-text">
+        <ng-container *ngIf="sentimentPhase === 'preliminary'">Indicatore preliminare ({{ articles.length }} articoli Google News) — caricamento RSS in corso…</ng-container>
+        <ng-container *ngIf="sentimentPhase === 'refining'">Affinamento indice con i dati RSS…</ng-container>
+        <ng-container *ngIf="sentimentPhase === 'complete'">Analisi completa — {{ articles.length }} Google News + {{ rssArticles.length }} RSS</ng-container>
+      </span>
+    </div>
+    <div [hidden]="loadingSentiment || !sentiment" class="sentiment-layout">
+      <div class="sentiment-chart">
+        <canvas #sentimentCanvas></canvas>
+      </div>
+
+      <!-- CENTRAL SECTION: Groq AI Deep Analysis -->
+      <div class="sentiment-ai">
+        <div class="ai-section-title">
+          <span class="ai-icon">🤖</span>
+          <span>Analisi IA Approfondita</span>
+          <span class="ai-badge" *ngIf="aiAnalysis" [class]="'badge-' + aiAnalysis.sentiment_verdict">
+            {{ aiAnalysis.sentiment_verdict | titlecase }}
+          </span>
+        </div>
+
+        <ng-container *ngIf="!loadingAiAnalysis && !aiAnalysis && !aiAnalysisError">
+          <div class="ai-trigger">
+            <p class="ai-desc">
+              Attiva l'analisi semantica profonda dei media per questa PA.<br>
+              Groq elabora titoli, toni, temi e trend con <strong>llama-3.3-70b</strong>.
+            </p>
+            <button class="btn-ai-analyze" (click)="loadAiAnalysis()" [disabled]="loadingArticles">
+              <span *ngIf="!loadingArticles">Avvia DeepSearch Mediatica</span>
+              <span *ngIf="loadingArticles">
+                <div class="spinner-border spinner-border-sm me-1" style="width:0.85rem;height:0.85rem"></div>
+                In attesa articoli...
+              </span>
+            </button>
+            <p *ngIf="loadingArticles" class="ai-desc" style="font-size:0.78rem;color:#888;margin-top:0.4rem;">
+              L'analisi viene avviata automaticamente al termine del caricamento articoli.
+            </p>
+          </div>
+        </ng-container>
+
+        <div *ngIf="loadingAiAnalysis" class="ai-loading">
+          <div class="spinner-border spinner-border-sm me-2"></div>
+          Groq sta elaborando l'analisi...
+        </div>
+
+        <div *ngIf="aiAnalysisError && !loadingAiAnalysis" class="ai-error">
+          <span class="ai-error-icon">⚠️</span> {{ aiAnalysisError }}
+        </div>
+
+        <div *ngIf="aiAnalysis && !loadingAiAnalysis" class="ai-result">
+          <div class="ai-risk-row">
+            <span class="risk-pill" [class]="'risk-' + aiAnalysis.risk_level">
+              Rischio {{ aiAnalysis.risk_level | titlecase }}
+            </span>
+            <button class="btn-ai-refresh" (click)="loadAiAnalysis()" title="Rigenera analisi">↻</button>
+          </div>
+          <ol class="ai-lines">
+            <li *ngFor="let line of aiAnalysis.lines; let i = index" [class.ai-line-empty]="!line">
+              {{ line }}
+            </li>
+          </ol>
+          <div class="ai-footer">
+            <span class="ai-model">{{ aiAnalysis.model_used }}</span>
+            <span class="ai-time">{{ aiAnalysis.generated_at | date: 'dd/MM HH:mm' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sentiment-details">
+        <div class="metric">
+          <label>Tono Medio</label>
+          <span class="value" [class]="getToneClass(sentiment.avg_tone)">
+            {{ sentiment.avg_tone | number: '1.2-2' }}
+            <small>({{ getToneLabel(sentiment.avg_tone) }})</small>
+          </span>
+        </div>
+        <div class="metric">
+          <label>Trend</label>
+          <span class="value">{{ sentiment.coverage_trend }}</span>
+        </div>
+        <div class="metric">
+          <label>Articoli Analizzati</label>
+          <span class="value">{{ sentiment.total_articles }}
+            <small *ngIf="sentimentPhase === 'complete' && rssArticles.length > 0" style="font-size:.7rem;color:#6c757d;display:block;">{{ articles.length }} Google News + {{ rssArticles.length }} RSS</small>
+          </span>
+        </div>
+
+        <div class="themes-section">
+          <h4>Temi Principali</h4>
+          <div class="tags">
+            <span *ngFor="let theme of sentiment.top_themes" class="tag">
+              {{ theme }}
+            </span>
+          </div>
+        </div>
+
+        <div class="keywords-section">
+          <h4>Parole Chiave</h4>
+          <div class="tags">
+            <span *ngFor="let keyword of sentiment.top_keywords" class="tag tag-secondary">
+              {{ keyword }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT: Articles -->
+  <div *ngIf="activeTab === 'articles'" class="nm-tab-content">
+    <div *ngIf="loadingArticles" class="nm-loading"><div class="spinner-border spinner-border-sm me-2"></div> Caricamento articoli...</div>
+    <div *ngIf="!loadingArticles && articles.length === 0" class="nm-no-data">Nessun articolo trovato</div>
+    <div *ngIf="!loadingArticles && articles.length > 0">
+      <div class="articles-search-params">
+        <span class="asp-label">🔍 Ricerca:</span>
+        <span class="asp-queries">
+          <span class="asp-query">&ldquo;{{ selectedPAName }}&rdquo; corruzione appalti indagini</span>
+          <span class="asp-sep">·</span>
+          <span class="asp-query">&ldquo;{{ selectedPAName }}&rdquo; reato irregolarità contratti</span>
+
+        </span>
+        <span class="asp-period">📅 ultimi {{ selectedTimespan.replace('d', '') }} giorni</span>
+      </div>
+      <div class="articles-count-bar">
+        <span class="articles-shown">
+          Mostrati <strong>{{ articles.length }}</strong> di <strong>{{ articlesTotalFound }}</strong> (Google News)
+          <ng-container *ngIf="rssScanned && rssArticles.length > 0">
+            &nbsp;+ <strong>{{ rssArticles.length }}</strong> (RSS)
+          </ng-container>
+        </span>
+        <span class="articles-sources">
+          <span class="source-pill source-google">🔍 Google News</span>
+          <span *ngIf="rssScanned && rssArticles.length > 0" class="source-pill source-rss">📡 RSS</span>
+        </span>
+      </div>
+      <div class="articles-list">
+        <div *ngFor="let article of articles" class="article-card">
+          <div class="article-header">
+            <h4>
+              <a [href]="article.url" target="_blank" rel="noopener noreferrer" class="article-link">
+                {{ article.title }}
+              </a>
+            </h4>
+            <div class="article-actions">
+              <span class="tone-badge" [class]="getToneClass(article.tone)">
+                {{ getToneLabel(article.tone) }} ({{ article.tone | number: '1.2-2' }})
+              </span>
+              <button class="btn-ai-synth" (click)="analyzeUrl(article.url, article.title)" title="Sintesi AI Documento">
+                <i class="bi bi-lightbulb"></i>
+              </button>
+            </div>
+          </div>
+          <div class="article-meta">
+            <span class="date">📅 {{ article.date | date: 'dd/MM/yyyy' }}</span>
+            <span class="source">🌐 {{ article.source_domain }}</span>
+            <span class="country">🗺️ {{ article.source_country }}</span>
+            <span class="source-badge"
+                  [class.source-gdelt]="article.news_source === 'gdelt'"
+                  [class.source-newsdata]="article.news_source === 'newsdata'"
+                  [class.source-google]="article.news_source === 'google_news' || (!article.news_source)">
+              <ng-container [ngSwitch]="article.news_source">
+                <span *ngSwitchCase="'gdelt'">🌍 GDELT</span>
+                <span *ngSwitchCase="'newsdata'">📰 NewsData</span>
+                <span *ngSwitchDefault>🔍 Google News</span>
+              </ng-container>
+            </span>
+          </div>
+          <div *ngIf="article.themes.length > 0" class="article-themes">
+            <strong>Temi:</strong>
+            <span *ngFor="let theme of article.themes" class="theme-tag">{{ theme }}</span>
+          </div>
+          <div *ngIf="article.keywords.length > 0" class="article-keywords">
+            <strong>Parole chiave:</strong>
+            <span *ngFor="let kw of article.keywords" class="keyword-tag">{{ kw }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Load More -->
+      <div class="articles-load-more" *ngIf="hasMoreArticles || loadingMoreArticles">
+        <button class="btn-load-more" (click)="loadMoreArticles()" [disabled]="loadingMoreArticles">
+          <span *ngIf="!loadingMoreArticles">
+            Carica altri articoli
+            <span class="load-more-count" *ngIf="articlesTotalFound > articles.length">
+              ({{ articlesTotalFound - articles.length }} rimanenti)
+            </span>
+          </span>
+          <span *ngIf="loadingMoreArticles">
+            <div class="spinner-border spinner-border-sm me-1"></div> Caricamento...
+          </span>
+        </button>
+      </div>
+      <div class="articles-end" *ngIf="!hasMoreArticles && articles.length > 0 && !loadingArticles">
+        <span>✓ Tutti i {{ articlesTotalFound }} articoli Google News caricati</span>
+      </div>
+
+      <!-- RSS Articles section inside Articoli tab -->
+      <div class="articles-rss-section" *ngIf="rssScanned && rssArticles.length > 0">
+        <div class="articles-rss-header">
+          <span class="rss-section-badge">📡 Da Monitoraggio RSS</span>
+          <span class="rss-section-count">{{ rssArticles.length }} articoli da {{ rssStats?.sources_scanned }} fonti</span>
+        </div>
+        <div class="articles-list">
+          <div *ngFor="let art of rssArticles" class="article-card article-card-rss">
+            <div class="article-header">
+              <h4>
+                <a [href]="art.url" target="_blank" rel="noopener noreferrer" class="article-link">
+                  {{ art.title }}
+                </a>
+              </h4>
+              <div class="article-actions">
+                <span class="source-badge source-rss">📡 RSS</span>
+                <button class="btn-ai-synth" (click)="analyzeUrl(art.url, art.title)" title="Sintesi AI Documento">
+                  <i class="bi bi-lightbulb"></i>
+                </button>
+              </div>
+            </div>
+            <div class="article-meta">
+              <span class="date" *ngIf="art.date">📅 {{ art.date | date: 'dd/MM/yyyy' }}</span>
+              <span class="source">🌐 {{ art.source_name }}</span>
+              <span *ngIf="art.author" class="country">✍️ {{ art.author }}</span>
+              <span *ngIf="art.has_full_text" class="source-badge source-gdelt">📄 Full Text</span>
+            </div>
+            <div *ngIf="art.snippet" class="article-themes">
+              <span class="rss-inline-snippet">{{ art.snippet }}</span>
+            </div>
+            <div *ngIf="art.keywords_found?.length > 0" class="article-keywords">
+              <strong>Parole chiave:</strong>
+              <span *ngFor="let kw of art.keywords_found" class="keyword-tag">{{ kw }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA to run RSS scan if not done yet -->
+      <div class="rss-cta-banner" *ngIf="!rssScanned && !loadingRss">
+        <i class="bi bi-broadcast me-2"></i>
+        <span>Vuoi articoli da ANSA, Repubblica, Corriere e altre {{ rssSourceNames.length }} fonti?</span>
+        <button class="btn-rss-cta" (click)="loadRssScan(false)">Avvia Monitoraggio RSS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT: Estrazione RSS -->
+  <div *ngIf="activeTab === 'prediction'" class="nm-tab-content">
+
+    <!-- Header -->
+    <div class="rss-header">
+      <div class="rss-header-text">
+        <h3 class="rss-title">📡 Monitoraggio Fonti RSS Italiane</h3>
+        <p class="rss-desc">Scansione di ANSA, Il Fatto Quotidiano, Repubblica e altre fonti con estrazione full-text via <strong>Trafilatura</strong>. Filtraggio per nome PA + keyword corruzione/appalti.</p>
+      </div>
+      <button class="btn-rss-scan" (click)="loadRssScan(rssScanned)" [disabled]="loadingRss">
+        <span *ngIf="!loadingRss">{{ rssScanned ? '🔄 Aggiorna' : '▶ Avvia Scansione' }}</span>
+        <span *ngIf="loadingRss" class="rss-btn-loading">
+          <div class="spinner-border spinner-border-sm"></div> Scansione…
+        </span>
+      </button>
+    </div>
+
+    <!-- Parametri di ricerca RSS -->
+    <div class="rss-search-params">
+      <span class="rsp-label">🔍 Ricerca:</span>
+      <span class="rsp-query">&ldquo;{{ selectedPAName }}&rdquo; + keyword corruzione/appalti</span>
+      <span class="rsp-sep">·</span>
+      <span class="rsp-param-group">
+        <label class="rsp-param-label">Periodo:</label>
+        <select class="rsp-select" [(ngModel)]="rssDaysBack" (change)="onRssParamChange()">
+          <option *ngFor="let o of rssDaysBackOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+      </span>
+      <span class="rsp-sep">·</span>
+      <span class="rsp-param-group">
+        <label class="rsp-param-label">Articoli:</label>
+        <select class="rsp-select" [(ngModel)]="rssMaxPerFeed" (change)="onRssParamChange()">
+          <option *ngFor="let o of rssMaxPerFeedOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+      </span>
+      <span class="rsp-sep">·</span>
+      <span class="rsp-sources">📰 {{ rssSourceNames.length }} fonti</span>
+    </div>
+
+    <!-- Not yet started -->
+    <div *ngIf="!rssScanned && !loadingRss && !rssError" class="rss-idle">
+      <div class="rss-idle-icon">📡</div>
+      <h4>Pronto per la scansione</h4>
+      <p>Clicca <strong>Avvia Scansione</strong> per cercare articoli su <strong>{{ selectedPAName }}</strong> nei feed RSS delle principali fonti italiane.</p>
+      <p class="rss-note">⏱ La prima scansione richiede 30–90 secondi &middot; Il risultato è cachato per 30 minuti</p>
+      <div class="rss-sources-preview">
+        <span class="rsp-badge" *ngFor="let n of rssSourceNames">{{ n }}</span>
+      </div>
+    </div>
+
+    <!-- Loading animation -->
+    <div *ngIf="loadingRss" class="rss-scanning">
+      <div class="rss-pulse">
+        <div class="rss-ring ring-1"></div>
+        <div class="rss-ring ring-2"></div>
+        <div class="rss-ring-center">📡</div>
+      </div>
+      <p class="rss-scan-msg">Scansione feed RSS in corso…</p>
+      <p class="rss-note">Recupero articoli da {{ rssSourceNames.length }} fonti ed estrazione full-text</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="rssError && !loadingRss" class="rss-error">
+      <span>⚠️ {{ rssError }}</span>
+      <button class="btn-rss-retry" (click)="loadRssScan(true)">Riprova</button>
+    </div>
+
+    <!-- Results -->
+    <div *ngIf="rssScanned && !loadingRss && !rssError">
+
+      <!-- Stats bar -->
+      <div class="rss-stats-bar">
+        <div class="rss-stat">
+          <span class="rss-stat-value">{{ rssArticles.length }}</span>
+          <span class="rss-stat-label">articoli trovati</span>
+        </div>
+        <div class="rss-stat">
+          <span class="rss-stat-value">{{ rssStats?.extracted_count }}</span>
+          <span class="rss-stat-label">full-text estratti</span>
+        </div>
+        <div class="rss-stat">
+          <span class="rss-stat-value">{{ rssStats?.sources_scanned }}</span>
+          <span class="rss-stat-label">fonti scansionate</span>
+        </div>
+        <div class="rss-stat">
+          <span class="rss-stat-value">{{ rssStats?.scan_time_s }}s</span>
+          <span class="rss-stat-label">tempo scansione</span>
+        </div>
+        <div class="rss-stat-cached" *ngIf="rssStats?.cached">
+          📦 Da cache
+        </div>
+      </div>
+
+      <!-- Sources chips -->
+      <div class="rss-sources-row">
+        <div *ngFor="let s of rssStats?.sources_detail" class="rss-src-chip"
+             [class.rss-src-ok]="s.found > 0"
+             [class.rss-src-empty]="s.found === 0">
+          <span class="rss-src-name">{{ s.name }}</span>
+          <span class="rss-src-count">{{ s.found }}</span>
+        </div>
+      </div>
+
+      <!-- No results -->
+      <div *ngIf="rssArticles.length === 0" class="nm-no-data">
+        Nessun articolo trovato per <strong>"{{ selectedPAName }}"</strong> nei feed configurati.
+      </div>
+
+      <!-- Article cards -->
+      <div *ngIf="rssArticles.length > 0" class="rss-articles-list">
+        <div *ngFor="let art of rssArticles" class="rss-article-card">
+          <div class="rss-art-header">
+            <a [href]="art.url" target="_blank" rel="noopener noreferrer" class="rss-art-title">
+              {{ art.title }}
+            </a>
+            <div class="rss-art-actions">
+              <span class="rss-ft-badge" *ngIf="art.has_full_text" title="Testo completo estratto da Trafilatura">📄 full-text</span>
+              <button class="btn-ai-synth" (click)="analyzeUrl(art.url, art.title)" title="Sintesi AI Documento">
+                <i class="bi bi-lightbulb"></i>
+              </button>
+            </div>
+          </div>
+          <div class="rss-art-meta">
+            <span class="rss-art-source">📰 {{ art.source_name }}</span>
+            <span class="rss-art-date" *ngIf="art.date">📅 {{ art.date | date:'dd/MM/yyyy HH:mm' }}</span>
+            <span class="rss-art-author" *ngIf="art.author">✍️ {{ art.author }}</span>
+          </div>
+          <div class="rss-art-snippet" *ngIf="art.snippet">{{ art.snippet }}</div>
+          <div class="rss-art-kw" *ngIf="art.keywords_found?.length">
+            <span *ngFor="let kw of art.keywords_found" class="rss-kw-badge">{{ kw }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Publish Dialog -->
+  <div *ngIf="showPublishDialog" class="nm-modal-overlay" (click)="closePublishDialog()">
+    <div class="nm-modal" (click)="$event.stopPropagation()">
+      <h3>Pubblica Analisi</h3>
+
+      <div *ngIf="!publicationId" class="publish-form">
+        <p class="info">Crea una copia pubblicata dell'analisi (disponibile per 24 ore)</p>
+
+        <div class="form-group">
+          <label>Cosa includere nella pubblicazione?</label>
+          <select [(ngModel)]="selectedPublishType" class="form-control">
+            <option *ngFor="let type of publishTypes" [value]="type">
+              <span *ngIf="type === 'all'">📊 Tutto (Sentiment + Articoli + Predizione)</span>
+              <span *ngIf="type === 'sentiment'">😊 Solo Sentiment</span>
+              <span *ngIf="type === 'articles'">📄 Solo Articoli</span>
+              <span *ngIf="type === 'prediction'">🔮 Solo Predizione</span>
+            </option>
+          </select>
+        </div>
+
+        <div class="button-group">
+          <button 
+            (click)="publishReport()" 
+            [disabled]="publishingPA"
+            class="btn btn-primary">
+            {{ publishingPA ? '⏳ Pubblicazione in corso...' : '✅ Pubblica Ora' }}
+          </button>
+          <button (click)="closePublishDialog()" class="btn btn-secondary">
+            Annulla
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="publicationId" class="publish-success">
+        <div class="success-icon">✅</div>
+        <h4>Analisi Pubblicata!</h4>
+        <p>La tua analisi è disponibile per le prossime 24 ore.</p>
+        
+        <div class="publication-details">
+          <div class="detail-row">
+            <label>ID Pubblicazione:</label>
+            <span class="mono">{{ publicationId }}</span>
+          </div>
+          <div class="detail-row">
+            <label>Link Condividibile:</label>
+            <div class="url-display">
+              <input type="text" [value]="'api/news/publication/' + publicationId" readonly>
+              <button (click)="copyPublicationUrl()" class="btn-copy">📋 Copia Link</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button (click)="closePublishDialog()" class="btn btn-primary">
+            Chiudi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cache Status -->
+  <div *ngIf="cacheStats" class="nm-cache-status">
+    <small>
+      Cache: <strong>{{ cacheStats.backend }}</strong>
+      <span *ngIf="cacheStats.connected" class="status-dot active"></span>
+      <span *ngIf="!cacheStats.connected" class="status-dot"></span>
+      | TTL: {{ cacheStats.cache_ttl_seconds / 60 | number: '1.0-0' }}m
+    </small>
+  </div>
+  </div> <!-- Close nm-workspace -->
+</div>
+
+<!-- ═══ AI Synthesis Modal ═══ -->
+<div *ngIf="showAiModal" class="nm-ai-modal-backdrop" (click)="closeAiModal()">
+  <div class="nm-ai-modal" (click)="$event.stopPropagation()">
+    <div class="nm-ai-modal-header">
+      <span><i class="bi bi-lightbulb-fill me-2"></i>Sintesi AI Articolo</span>
+      <button class="btn-close" (click)="closeAiModal()"></button>
+    </div>
+    <div class="nm-ai-modal-title" *ngIf="aiAnalyzingTitle">{{ aiAnalyzingTitle }}</div>
+    <div class="nm-ai-modal-body">
+      <div *ngIf="aiLoading" class="text-center py-4">
+        <div class="spinner-border text-primary"></div>
+        <p class="mt-2 text-muted small">Analisi in corso…</p>
+      </div>
+      <div *ngIf="!aiLoading && aiContent" [innerHTML]="aiContent"></div>
+    </div>
+  </div>
+</div>
