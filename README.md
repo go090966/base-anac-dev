@@ -1,15 +1,18 @@
-# Piattaforma Trasparenza PA — ANAC
+# Piattaforma Trasparenza PA — ANAC (Branch Dev)
 
 Piattaforma per l'esplorazione, l'analisi e la gestione della **trasparenza pubblica** delle PA italiane, conforme al d.lgs. 33/2013.
 
+> **Branch di sviluppo** — include il modulo **Monitoraggio Mediatico** (`gdelt-news-analyzer`) non presente nel branch principale. Usa `docker-compose-dev.yml` per avviare l'ambiente di sviluppo.
+
 ## Panoramica del Workspace
 
-Il workspace contiene **3 sotto-progetti** interconnessi:
+Il workspace contiene **4 sotto-progetti** interconnessi:
 
 | Sotto-progetto | Descrizione | Stato |
 |----------------|-------------|-------|
 | **Document Manager** (`document-manager-ms/` + `document-manager-mf/`) | CRUD documenti con microfrontend Angular e backend Spring Boot | ✅ Produzione |
 | **PT Transparency App** (`pt-transparency-app/`) | Crawl, analisi bilancio, RAG, struttura AT delle PA | ✅ Produzione |
+| **Monitoraggio Mediatico** (`gdelt-news-analyzer/`) | Analisi rassegna stampa, sentiment 2 fasi, DeepSearch AI su qualsiasi PA | ✅ Dev |
 | **Platform v2** (`platform/`) | Architettura target a 13 microservizi (da PROPOSTA_INTEGRAZIONE.md) | 🚧 In sviluppo |
 
 ### Relazione tra i sotto-progetti
@@ -77,9 +80,11 @@ docker compose up -d --build
 ## Struttura del Workspace
 
 ```
-Base-anac/
-├── docker-compose.yml              # Stack Document Manager (4 servizi)
+Base-anac-dev/
+├── docker-compose-dev.yml          # Stack completo versione dev (include gdelt-news-analyzer)
+├── docker-compose.yml              # Stack Document Manager produzione (4 servizi)
 ├── README.md                       # ← Questo file
+├── MONITORAGGIO_MEDIATICO.md       # Documentazione tecnica Monitoraggio Mediatico
 ├── PROPOSTA_INTEGRAZIONE.md        # Proposta architettura v2 (platform/)
 │
 ├── document-manager-ms/            # Backend Java Spring Boot
@@ -109,6 +114,18 @@ Base-anac/
 │   │   │   └── analysis/           # Analisi documenti
 │   │   └── services/
 │   ├── package.json
+│   └── Dockerfile
+│
+├── gdelt-news-analyzer/            # Microservizio Monitoraggio Mediatico (FastAPI :9003)
+│   ├── app/
+│   │   ├── routes/news.py          # Endpoint /articles /rss-scan /sentiment /predict
+│   │   ├── services/
+│   │   │   ├── trafilatura_client.py # 25+ feed RSS + filtro rilevanza 3 livelli
+│   │   │   ├── google_news_client.py # Scraping Google News RSS per PA
+│   │   │   ├── groq_sentiment.py     # Analisi AI con llama-3.3-70b
+│   │   │   └── redis_cache.py        # Cache TTL differenziata per endpoint
+│   │   └── config.py               # Keyword categories, parametri, path
+│   ├── main.py                     # Entrypoint FastAPI
 │   └── Dockerfile
 │
 ├── pt-transparency-app/            # App Trasparenza PA (8 servizi Docker)
@@ -148,10 +165,12 @@ Base-anac/
 
 | Servizio | Immagine/Build | Porta host | Ruolo |
 |----------|---------------|------------|-------|
-| `document-manager-mf` | Build locale | **4216** | Frontend Angular |
+| `document-manager-mf` | Build locale | **4217** (dev) / 4216 (prod) | Frontend Angular |
 | `document-manager-ms` | Build locale | **8081** | Backend Spring Boot |
 | `document-manager-db` | postgres:15-alpine | 5433 | Database PostgreSQL |
 | `elasticsearch` | ES 8.17.0 | 29200 | Ricerca full-text (locale) |
+| `gdelt-news-analyzer` | Build locale | **9003** | Monitoraggio Mediatico (solo dev) |
+| `redis` | redis:alpine | — | Cache condivisa tra servizi (solo dev) |
 
 ### API Endpoints
 
@@ -242,6 +261,42 @@ Vedi [pt-transparency-app/README.md](pt-transparency-app/README.md) per la guida
 Vedi [platform/README.md](platform/README.md) e [PROPOSTA_INTEGRAZIONE.md](PROPOSTA_INTEGRAZIONE.md).
 
 Architettura a 13 microservizi con Angular 17 SPA, API Gateway Nginx, e profili Docker (`default`, `ai`, `crawl`). In fase di sviluppo.
+
+---
+
+## Monitoraggio Mediatico (versione Dev)
+
+Il modulo di Monitoraggio Mediatico è la funzionalità principale aggiunta in questo branch. Permette di analizzare in tempo reale la copertura giornalistica di qualsiasi PA italiana.
+
+### Caratteristiche principali
+
+- **25+ feed RSS italiani** (ANSA, Corriere, Repubblica, Il Fatto, Il Sole 24 Ore, ecc.) + Google News RSS dinamico per ogni PA
+- **Filtro rilevanza a 3 livelli** — solo articoli effettivamente correlati alla PA ricercata
+- **Sentiment a 2 fasi client-side** — risultato preliminare immediato poi affinato con i dati RSS
+- **DeepSearch AI** — analisi contestuale con Groq LLM (llama-3.3-70b-versatile) sui titoli degli ultimi 40 articoli
+- **Cache Redis** — scansioni non ripetute sulla stessa PA (TTL configurabile)
+
+### Avvio (versione dev)
+
+```bash
+# Dalla radice del workspace
+docker compose -f docker-compose-dev.yml up -d \
+  document-manager-db redis document-manager-ms document-manager-mf gdelt-news-analyzer
+
+# Frontend su porta 4217 (diversa dal branch prod che usa 4216)
+open http://localhost:4217
+```
+
+### Variabili d'ambiente richieste
+
+Creare un file `.env` nella radice con:
+
+```env
+GROQ_API_KEY=gsk_...         # obbligatorio per DeepSearch AI
+NEWSDATA_API_KEY=...         # opzionale, fallback su Google News gratuito
+```
+
+> Per la documentazione tecnica completa (architettura, pipeline sentiment, filtro RSS, API endpoint) vedi **[MONITORAGGIO_MEDIATICO.md](MONITORAGGIO_MEDIATICO.md)**.
 
 ---
 
